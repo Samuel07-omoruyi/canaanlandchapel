@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Canaanland Chapel</title>
+  <meta name="description" content="Canaanland Chapel: announcements, departments, prayer requests, suggestions and giving.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="#top">Canaanland Chapel</a>
+  <nav aria-label="Main">
+    <a href="#announcements">Announcements</a>
+    <a href="#departments">Departments</a>
+    <a href="#prayer">Prayer</a>
+    <a href="#suggestions">Suggestions</a>
+    <a class="btn btn-gold" href="#give">Give</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-text">
+      <h1>The land of promise, and a church that makes room for you.</h1>
+      <p>Worship with us, serve in a department, send us your prayer needs, and give toward the work God is doing in our community.</p>
+      <div class="hero-actions">
+        <a class="btn btn-gold" href="#departments">Join a department</a>
+        <a class="btn btn-ghost" href="#prayer">Request prayer</a>
+      </div>
+    </div>
+
+    <aside class="ledger" aria-label="Weekly services">
+      <h2>This week at the chapel</h2>
+      <dl>
+        <div><dt>Saturday worship</dt><dd>9:00 AM and 11:30 AM</dd></div>
+        <div><dt>Wednesday prayer meeting </dt><dd>6:00 PM - 7:00 PM</dd></div>
+        <div><dt>Friday bible study</dt><dd>6:00 PM - 7:00 PM</dd></div>
+      </dl>
+      <div class="latest" id="latest-news" aria-live="polite"></div>
+    </aside>
+  </section>
+
+  <section id="announcements" class="section">
+    <h2>Announcements</h2>
+    <div id="announcement-list" class="stack" aria-live="polite">
+      <p class="muted">Loading announcements…</p>
+    </div>
+  </section>
+
+  <section id="departments" class="section tint">
+    <h2>Departments</h2>
+    <p class="lead">Every gift has a place here. Pick a department and we will connect you with its leader.</p>
+    <div id="department-list" class="grid">
+      <p class="muted">Loading departments…</p>
+    </div>
+  </section>
+
+  <section id="prayer" class="section">
+    <div class="split">
+      <div>
+        <h2>Prayer requests</h2>
+        <p class="lead">Tell us what you are carrying. Our prayer team reads every request. Your name and email are optional.</p>
+      </div>
+      <form id="prayer-form" class="form" novalidate>
+        <label>Name (optional)<input name="name" autocomplete="name" maxlength="100"></label>
+        <label>Email (optional)<input name="email" type="email" autocomplete="email" maxlength="150"></label>
+        <label>Your prayer request<textarea name="request" rows="5" required maxlength="2000"></textarea></label>
+        <button class="btn btn-indigo" type="submit">Send prayer request</button>
+        <p class="status" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="suggestions" class="section tint">
+    <div class="split">
+      <div>
+        <h2>Suggestions</h2>
+        <p class="lead">Have an idea for a service, a ministry or the website? We want to hear it.</p>
+      </div>
+      <form id="suggestion-form" class="form" novalidate>
+        <label>Name (optional)<input name="name" autocomplete="name" maxlength="100"></label>
+        <label>Topic
+          <select name="category">
+            <option>General</option><option>Worship service</option><option>Programs and events</option>
+            <option>Facilities</option><option>Website</option>
+          </select>
+        </label>
+        <label>Your suggestion<textarea name="message" rows="5" required maxlength="2000"></textarea></label>
+        <button class="btn btn-indigo" type="submit">Send suggestion</button>
+        <p class="status" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="give" class="section give">
+    <div class="split">
+      <div>
+        <h2>Give</h2>
+        <p class="lead">Your giving supports worship, outreach and the care of families in our community.</p>
+        <div class="bank" id="bank-info" hidden></div>
+      </div>
+      <form id="give-form" class="form" novalidate>
+        <label>Full name<input name="donorName" autocomplete="name" required maxlength="100"></label>
+        <label>Email<input name="email" type="email" autocomplete="email" required maxlength="150"></label>
+        <label>I am giving toward
+          <select name="purpose">
+            <option>Tithe</option><option>Offering</option><option>Building project</option>
+            <option>Missions and outreach</option><option>Welfare</option>
+          </select>
+        </label>
+        <fieldset>
+          <legend>Amount (₦)</legend>
+          <div class="amounts">
+            <button type="button" data-amount="5000">₦5,000</button>
+            <button type="button" data-amount="10000">₦10,000</button>
+            <button type="button" data-amount="50000">₦50,000</button>
+          </div>
+          <input name="amount" type="number" min="100" step="100" inputmode="numeric" placeholder="Other amount" required>
+        </fieldset>
+        <button class="btn btn-gold" type="submit">Give now</button>
+        <p class="status" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>© <span id="year"></span> Canaanland Chapel</p>
+</footer>
+
+<dialog id="join-dialog">
+  <form method="dialog" id="join-form" class="form" novalidate>
+    <h3 id="join-title">Join department</h3>
+    <label>Full name<input name="fullName" autocomplete="name" required maxlength="100"></label>
+    <label>Email<input name="email" type="email" autocomplete="email" required maxlength="150"></label>
+    <label>Phone<input name="phone" type="tel" autocomplete="tel" required maxlength="30"></label>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost-dark" type="button" id="join-cancel">Cancel</button>
+      <button class="btn btn-indigo" type="submit" value="submit">Send application</button>
+    </div>
+    <p class="status" role="status"></p>
+  </form>
+</dialog>
+
+<script src="js/app.js"></script>
+</body>
+</html>
