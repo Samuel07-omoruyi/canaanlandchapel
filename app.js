@@ -203,6 +203,107 @@ async function loadGivingInfo() {
 
 // ---------- Init ----------
 document.getElementById("year").textContent = new Date().getFullYear();
+
+
+// ---------- Sermons ----------
+async function loadSermons() {
+  const list = document.getElementById("sermon-list");
+
+  if (!list) return;
+
+  try {
+    const result = await request("/sermons");
+
+    // Supports either a direct array or an API response containing data.
+    const sermons = Array.isArray(result)
+      ? result
+      : result.data || [];
+
+    list.replaceChildren();
+
+    if (!sermons.length) {
+      list.append(
+        el("div", { className: "sermon-empty" },
+          el("div", { className: "sermon-empty-icon" }, "✦"),
+          el("h3", {}, "No sermons available yet"),
+          el("p", {}, "Check back soon for inspiring messages from Canaanland Chapel.")
+        )
+      );
+      return;
+    }
+
+    sermons.forEach((sermon) => {
+      const content = el("div", { className: "sermon-card-content" });
+
+      content.append(
+        el("h3", {}, sermon.title),
+        el("p", { className: "sermon-meta" },
+          `Preached by ${sermon.preacher || "Canaanland Chapel"}`
+        )
+      );
+
+      if (sermon.preachedAt) {
+        content.append(
+          el("p", { className: "sermon-meta" }, formatDate(sermon.preachedAt))
+        );
+      }
+
+      if (sermon.scripture) {
+        content.append(
+          el("p", { className: "sermon-scripture" }, sermon.scripture)
+        );
+      }
+
+      if (sermon.description) {
+        content.append(
+          el("p", {}, sermon.description)
+        );
+      }
+
+      const actions = el("div", { className: "sermon-actions" });
+
+      function addMediaLink(url, label) {
+        if (!url) return;
+
+        try {
+          const parsed = new URL(url, window.location.origin);
+
+          if (!["http:", "https:"].includes(parsed.protocol)) return;
+
+          const link = el("a", {
+            className: "btn btn-indigo",
+            href: parsed.href,
+            target: "_blank",
+            rel: "noopener noreferrer"
+          }, label);
+
+          actions.append(link);
+        } catch {
+          // Ignore invalid media URLs.
+        }
+      }
+
+      addMediaLink(sermon.videoUrl, "Watch sermon");
+      addMediaLink(sermon.audioUrl, "Listen to sermon");
+
+      if (actions.children.length) {
+        content.append(actions);
+      }
+
+      list.append(
+        el("article", { className: "sermon-card" }, content)
+      );
+    });
+
+  } catch (error) {
+    list.replaceChildren(
+      el("p", { className: "status error" },
+        "We could not load sermons. Please refresh the page."
+      )
+    );
+  }
+}
 loadAnnouncements();
+loadSermons();
 loadDepartments();
 loadGivingInfo();
