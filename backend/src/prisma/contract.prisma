@@ -1,0 +1,164 @@
+
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+// ==========================================
+// ADMINISTRATORS
+// ==========================================
+
+model Admin {
+  id           Int            @id @default(autoincrement())
+  fullName     String
+  email        String         @unique
+  passwordHash String
+  role         String         @default("admin")
+  isActive     Boolean        @default(true)
+
+  events       Event[]
+  announcements Announcement[]
+  sermons      Sermon[]
+
+  createdAt    DateTime       @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+}
+
+// ==========================================
+// CHURCH MEMBERS
+// ==========================================
+
+model ChurchMember {
+  id          Int                   @id @default(autoincrement())
+  fullName    String
+  email       String?               @unique
+  phone       String?
+  address     String?
+  dateJoined  DateTime              @default(now())
+  isActive    Boolean               @default(true)
+
+  departments DepartmentMembership[]
+
+  createdAt   DateTime              @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+}
+
+// ==========================================
+// DEPARTMENTS
+// ==========================================
+
+model Department {
+  id          Int                   @id @default(autoincrement())
+  name        String                @unique
+  description String?
+  leaderName  String?
+  isActive    Boolean               @default(true)
+
+  members     DepartmentMembership[]
+
+  createdAt   DateTime              @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+}
+
+model DepartmentMembership {
+  id           Int          @id @default(autoincrement())
+  member       ChurchMember @relation(fields: [memberId], references: [id])
+  memberId     Int
+  department   Department   @relation(fields: [departmentId], references: [id])
+  departmentId Int
+  joinedAt     DateTime     @default(now())
+
+}
+
+// ==========================================
+// EVENTS AND PROGRAMMES
+// ==========================================
+
+model Event {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String?
+  location    String?
+  startsAt    DateTime
+  endsAt      DateTime?
+  imageUrl    String?
+  isPublished Boolean   @default(false)
+
+  createdBy   Admin?    @relation(fields: [createdById], references: [id])
+  createdById Int?
+
+  createdAt   DateTime  @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+}
+
+// ==========================================
+// ANNOUNCEMENTS
+// ==========================================
+
+model Announcement {
+  id          Int       @id @default(autoincrement())
+  title       String
+  content     String
+  isPublished Boolean   @default(false)
+  publishedAt DateTime?
+
+  createdBy   Admin?    @relation(fields: [createdById], references: [id])
+  createdById Int?
+
+  createdAt   DateTime  @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+}
+
+// ==========================================
+// SERMONS AND MEDIA
+// ==========================================
+
+model Sermon {
+  id          Int       @id @default(autoincrement())
+  title       String
+  preacher    String
+  description String?
+  scripture   String?
+  videoUrl    String?
+  audioUrl    String?
+  preachedAt  DateTime?
+  isPublished Boolean   @default(false)
+
+  createdBy   Admin?    @relation(fields: [createdById], references: [id])
+  createdById Int?
+
+  createdAt   DateTime  @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+}
+
+// ==========================================
+// CONTACT MESSAGES
+// ==========================================
+
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  fullName  String
+  email     String
+  phone     String?
+  subject   String?
+  message   String
+  isRead    Boolean  @default(false)
+
+  createdAt DateTime @default(now()) @onCreate(now())
+}
+
+// ==========================================
+// TESTIMONIES
+// ==========================================
+
+model Testimony {
+  id          Int      @id @default(autoincrement())
+  fullName    String?
+  title       String?
+  content     String
+  isApproved  Boolean  @default(false)
+  submittedAt DateTime @default(now())
+  createdAt   DateTime @default(now()) @onCreate(now())
+}

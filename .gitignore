@@ -1,0 +1,30 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+backend/node_modules/
+
+# Database backups
+*.dump
+*.sql
+*.backup
+
+# Logs
+*.log
+
+# Build files
+dist/
+build/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Generated development tools
+backend/.agents/
+backend/.claude/
+backend/.cursor/
+backend/.devin/
