@@ -135,3 +135,124 @@ dialog::backdrop { background: rgba(24, 29, 48, .6); }
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+
+
+/* ================================
+   SERMONS SECTION
+================================ */
+
+.sermons-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.sermon-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #b18a45;
+  margin-bottom: 10px;
+}
+
+.sermon-heading h2 {
+  margin-bottom: 12px;
+}
+
+.sermon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+}
+
+.sermon-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 55px 24px;
+  border: 1px dashed rgba(177, 138, 69, 0.45);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.sermon-empty-icon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f0e5ce;
+  color: #9b7435;
+  font-size: 1.7rem;
+}
+
+.sermon-empty h3 {
+  margin-bottom: 10px;
+}
+
+.sermon-empty p {
+  max-width: 480px;
+  margin: 0 auto;
+  line-height: 1.7;
+  color: #6f6a63;
+}
+
+/* Individual sermon cards (for future API integration) */
+
+.sermon-card {
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.sermon-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.1);
+}
+
+.sermon-card-content {
+  padding: 22px;
+}
+
+.sermon-card-content h3 {
+  margin-bottom: 10px;
+}
+
+.sermon-meta {
+  color: #81796f;
+  font-size: 0.85rem;
+  margin-bottom: 12px;
+}
+
+.sermon-scripture {
+  color: #9b7435;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.sermon-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sermon-actions a {
+  text-decoration: none;
+}
+
+/* Mobile navigation and sermon layout */
+
+@media (max-width: 700px) {
+  .sermons-heading {
+    align-items: flex-start;
+  }
+
+  .sermon-grid {
+    grid-template-columns: 1fr;
+  }
+}
