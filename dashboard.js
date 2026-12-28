@@ -88,7 +88,6 @@ async function verifyAdmin() {
 
   try {
     const result = await apiRequest("/auth/me");
-
     const admin = result.admin || adminDetails;
 
     if (admin) {
@@ -208,20 +207,31 @@ function renderDepartments() {
         <p>Leader: ${escapeHTML(item.leaderName || "Not assigned")}</p>
         <small>${item.isActive ? "Active" : "Inactive"}</small>
       </div>
+
       <div class="record-actions">
-        <button class="btn btn-indigo" data-action="toggle-department"
+        <button class="btn btn-gold"
+          data-action="edit-department"
+          data-id="${escapeHTML(item.id)}">Edit</button>
+
+        <button class="btn btn-indigo"
+          data-action="toggle-department"
           data-id="${escapeHTML(item.id)}"
           data-active="${!item.isActive}">
           ${item.isActive ? "Deactivate" : "Activate"}
         </button>
-        <button class="btn btn-danger" data-action="delete-department"
+
+        <button class="btn btn-danger"
+          data-action="delete-department"
           data-id="${escapeHTML(item.id)}">Delete</button>
       </div>
     </article>
   `).join("");
 }
 
-async function createRecord(type) {
+// Create or edit a record
+function createRecord(type, existingRecord = null) {
+  const isEditing = Boolean(existingRecord);
+
   const forms = {
     announcements: {
       title: "New Announcement",
@@ -230,6 +240,7 @@ async function createRecord(type) {
         { name: "content", label: "Announcement content", type: "textarea", required: true }
       ]
     },
+
     sermons: {
       title: "New Sermon",
       fields: [
@@ -242,12 +253,13 @@ async function createRecord(type) {
         { name: "preachedAt", label: "Date preached", type: "date" }
       ]
     },
+
     departments: {
       title: "New Department",
       fields: [
         { name: "name", label: "Department name", required: true },
         { name: "description", label: "Description", type: "textarea" },
-        { name: "leaderName", label: "Department leader" }
+        { name: "leaderName", label: "HOD, Assistant HODs and Phone Numbers", type: "textarea" }
       ]
     }
   };
@@ -259,7 +271,10 @@ async function createRecord(type) {
   form.className = "record-form";
 
   const heading = document.createElement("h3");
-  heading.textContent = config.title;
+  heading.textContent = isEditing
+    ? `Edit ${existingRecord.name || existingRecord.title}`
+    : config.title;
+
   form.appendChild(heading);
 
   config.fields.forEach(field => {
@@ -277,6 +292,16 @@ async function createRecord(type) {
     input.name = field.name;
     input.required = Boolean(field.required);
 
+    if (isEditing && existingRecord[field.name] != null) {
+      let value = existingRecord[field.name];
+
+      if (field.name === "preachedAt" && value) {
+        value = new Date(value).toISOString().slice(0, 10);
+      }
+
+      input.value = value;
+    }
+
     label.appendChild(input);
     form.appendChild(label);
   });
@@ -284,7 +309,7 @@ async function createRecord(type) {
   const submit = document.createElement("button");
   submit.type = "submit";
   submit.className = "btn btn-gold";
-  submit.textContent = "Save";
+  submit.textContent = isEditing ? "Save Changes" : "Save";
   form.appendChild(submit);
 
   const cancel = document.createElement("button");
@@ -295,6 +320,10 @@ async function createRecord(type) {
   form.appendChild(cancel);
 
   const container = document.getElementById(`${type}-content`);
+
+  const previousForm = container.querySelector(".record-form");
+  if (previousForm) previousForm.remove();
+
   container.prepend(form);
 
   form.addEventListener("submit", async event => {
@@ -307,33 +336,66 @@ async function createRecord(type) {
     }
 
     submit.disabled = true;
-    submit.textContent = "Saving...";
+    submit.textContent = isEditing ? "Updating..." : "Saving...";
 
     try {
-      await apiRequest(`/${type}`, {
-        method: "POST",
+      const endpoint = isEditing
+        ? `/${type}/${existingRecord.id}`
+        : `/${type}`;
+
+      await apiRequest(endpoint, {
+        method: isEditing ? "PUT" : "POST",
         body: JSON.stringify(body)
       });
 
       form.remove();
-      showMessage("Record saved successfully.");
+
+      showMessage(
+        isEditing
+          ? "Record updated successfully."
+          : "Record saved successfully."
+      );
+
       await loadRecords();
 
     } catch (error) {
       showMessage(error.message, true);
       submit.disabled = false;
-      submit.textContent = "Save";
+      submit.textContent = isEditing ? "Save Changes" : "Save";
     }
   });
+}
+
+// Edit department
+function editDepartment(id) {
+  const department = records.departments.find(
+    item => String(item.id) === String(id)
+  );
+
+  if (!department) {
+    showMessage("Department not found.", true);
+    return;
+  }
+
+  createRecord("departments", department);
+  document.querySelector("#departments-content .record-form")
+    ?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 async function handleRecordAction(button) {
   const { action, id, published, active } = button.dataset;
 
+  if (action === "edit-department") {
+    editDepartment(id);
+    return;
+  }
+
   if (!id) return;
 
-  if (action.startsWith("delete-") &&
-      !confirm("Are you sure you want to delete this record?")) {
+  if (
+    action.startsWith("delete-") &&
+    !confirm("Are you sure you want to delete this record?")
+  ) {
     return;
   }
 
