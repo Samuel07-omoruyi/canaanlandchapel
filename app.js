@@ -128,8 +128,9 @@ async function loadAnnouncements() {
 
   try {
     const result = await request("/announcements");
-    const items = result.data || [];
-
+    const items = (result.data || []).sort(
+  (a, b) => new Date(b.publishedAt) - new Date(a.publishedAt)
+);
     list.replaceChildren();
 
     if (!items.length) {
