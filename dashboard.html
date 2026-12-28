@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard | Canaanland Chapel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Literata:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/admin-dashboard.css">
+  <script src="/dashboard.js" defer></script>
+</head>
+<body class="dashboard-page">
+
+  <aside class="dashboard-sidebar">
+    <a class="dashboard-brand" href="/">CANAANLAND<br>CHAPEL</a>
+
+    <p class="sidebar-label">MAIN MENU</p>
+
+    <nav class="dashboard-nav">
+      <button class="nav-item active" data-section="overview">Overview</button>
+      <button class="nav-item" data-section="announcements">Announcements</button>
+      <button class="nav-item" data-section="sermons">Sermons</button>
+      <button class="nav-item" data-section="departments">Departments</button>
+      <button class="nav-item" data-section="applications">Membership Applications</button>
+      <button class="nav-item" data-section="prayers">Prayer Requests</button>
+      <button class="nav-item" data-section="suggestions">Suggestions</button>
+    </nav>
+
+    <button id="logout-button" class="logout-button">Sign out</button>
+  </aside>
+
+  <main class="dashboard-main">
+    <header class="dashboard-header">
+      <div>
+        <p class="admin-eyebrow">ADMINISTRATION</p>
+        <h1 id="section-title">Overview</h1>
+      </div>
+      <div class="admin-profile">
+        <span id="admin-name">Administrator</span>
+      </div>
+    </header>
+
+    <div id="dashboard-message" class="status" role="status"></div>
+
+    <section id="overview-section" class="dashboard-section">
+      <h2>Welcome to your dashboard</h2>
+      <p class="muted">Manage the Canaanland Chapel website from one place.</p>
+
+      <div class="dashboard-cards">
+        <article class="dashboard-card">
+          <span>Announcements</span>
+          <strong id="announcement-count">—</strong>
+        </article>
+        <article class="dashboard-card">
+          <span>Sermons</span>
+          <strong id="sermon-count">—</strong>
+        </article>
+        <article class="dashboard-card">
+          <span>Departments</span>
+          <strong id="department-count">—</strong>
+        </article>
+      </div>
+
+      <div class="dashboard-panel">
+        <h3>Quick actions</h3>
+        <div class="quick-actions">
+          <button class="btn btn-indigo" data-section="announcements">Manage announcements</button>
+          <button class="btn btn-indigo" data-section="sermons">Manage sermons</button>
+          <button class="btn btn-indigo" data-section="departments">Manage departments</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="announcements-section" class="dashboard-section" hidden>
+      <div class="section-heading">
+        <div>
+          <h2>Announcements</h2>
+          <p class="muted">Create and publish church announcements.</p>
+        </div>
+        <button class="btn btn-gold" id="add-announcement">Add announcement</button>
+      </div>
+      <div id="announcements-content" class="dashboard-panel"></div>
+    </section>
+
+    <section id="sermons-section" class="dashboard-section" hidden>
+      <div class="section-heading">
+        <div>
+          <h2>Sermons</h2>
+          <p class="muted">Manage messages and sermon recordings.</p>
+        </div>
+        <button class="btn btn-gold" id="add-sermon">Add sermon</button>
+      </div>
+      <div id="sermons-content" class="dashboard-panel"></div>
+    </section>
+
+    <section id="departments-section" class="dashboard-section" hidden>
+      <div class="section-heading">
+        <div>
+          <h2>Departments</h2>
+          <p class="muted">Manage church departments and their information.</p>
+        </div>
+        <button class="btn btn-gold" id="add-department">Add department</button>
+      </div>
+      <div id="departments-content" class="dashboard-panel"></div>
+    </section>
+
+    <section id="applications-section" class="dashboard-section" hidden>
+      <h2>Membership Applications</h2>
+      <div class="dashboard-panel">
+        <p class="muted">Membership application management will be connected next.</p>
+      </div>
+    </section>
+
+    <section id="prayers-section" class="dashboard-section" hidden>
+      <h2>Prayer Requests</h2>
+      <div class="dashboard-panel">
+        <p class="muted">Prayer request management will be connected next.</p>
+      </div>
+    </section>
+
+    <section id="suggestions-section" class="dashboard-section" hidden>
+      <h2>Suggestions</h2>
+      <div class="dashboard-panel">
+        <p class="muted">Suggestion management will be connected next.</p>
+      </div>
+    </section>
+  </main>
+
+</body>
+</html>

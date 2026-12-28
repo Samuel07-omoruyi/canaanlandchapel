@@ -1,0 +1,73 @@
+
+.admin-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top right, rgba(227, 167, 47, .16), transparent 35%),
+    var(--indigo);
+}
+
+.admin-login {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem 1rem;
+}
+
+.admin-brand {
+  color: white;
+  font-family: var(--head);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-decoration: none;
+  margin-bottom: 2rem;
+}
+
+.admin-login-card {
+  width: min(100%, 440px);
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+  background: var(--paper);
+  border-radius: 14px;
+  border-top: 6px solid var(--honey);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .2);
+}
+
+.admin-eyebrow {
+  color: var(--honey-dark);
+  font-family: var(--head);
+  font-size: .8rem;
+  font-weight: 800;
+  letter-spacing: .15em;
+  margin-bottom: .7rem;
+}
+
+.admin-login-card h1 {
+  font-size: 2rem;
+  margin-bottom: .4rem;
+}
+
+.admin-login-card > .muted {
+  margin-bottom: 1.8rem;
+}
+
+.admin-login-card .btn {
+  width: 100%;
+  margin-top: .5rem;
+}
+
+.back-home {
+  color: #d9deec;
+  margin-top: 1.5rem;
+  text-decoration: none;
+  font-size: .95rem;
+}
+
+.back-home:hover {
+  color: var(--honey);
+}
+
+#login-status {
+  margin-top: .5rem;
+}
