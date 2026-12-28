@@ -1,5 +1,6 @@
-// Same-origin API (served by the ASP.NET project). Change to e.g. "https://localhost:5001/api" if hosting separately.
-const API = "/api";
+
+// ---------- API Configuration ----------
+const API = "https://canaanlandchapelsite-hkpo.onrender.com/api";
 
 // ---------- Helpers ----------
 async function request(path, options = {}) {
@@ -7,14 +8,23 @@ async function request(path, options = {}) {
     headers: { "Content-Type": "application/json" },
     ...options,
   });
+
   let data = null;
-  try { data = await res.json(); } catch { /* empty body */ }
+  try {
+    data = await res.json();
+  } catch {
+    /* empty body */
+  }
+
   if (!res.ok) {
-    const err = new Error(data?.message || data?.title || "Something went wrong. Please try again.");
+    const err = new Error(
+      data?.message || data?.title || "Something went wrong. Please try again."
+    );
     err.fieldErrors = data?.errors || null;
     err.status = res.status;
     throw err;
   }
+
   return data;
 }
 
@@ -25,51 +35,86 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
-const formatDate = (iso) =>
-  new Date(iso.endsWith("Z") ? iso : iso + "Z").toLocaleDateString("en-NG", { day: "numeric", month: "long", year: "numeric" });
+const formatDate = (iso) => {
+  if (!iso) return "Date unavailable";
 
-const naira = (n) => "₦" + Number(n).toLocaleString("en-NG");
+  return new Date(iso).toLocaleDateString("en-NG", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+};
+
+const naira = (n) =>
+  "₦" + Number(n).toLocaleString("en-NG");
 
 function setStatus(form, text, isError = false) {
   const status = form.querySelector(".status");
+  if (!status) return;
+
   status.textContent = text;
   status.classList.toggle("error", isError);
 }
 
 function clearErrors(form) {
   form.querySelectorAll(".field-error").forEach((n) => n.remove());
-  form.querySelectorAll("[aria-invalid]").forEach((n) => n.removeAttribute("aria-invalid"));
+  form.querySelectorAll("[aria-invalid]").forEach((n) =>
+    n.removeAttribute("aria-invalid")
+  );
 }
 
 function showFieldErrors(form, fieldErrors) {
   for (const [field, messages] of Object.entries(fieldErrors)) {
-    const input = form.elements[field.charAt(0).toLowerCase() + field.slice(1)];
+    const input =
+      form.elements[field.charAt(0).toLowerCase() + field.slice(1)];
+
     if (!input) continue;
+
     input.setAttribute("aria-invalid", "true");
-    input.insertAdjacentElement("afterend", el("span", { className: "field-error" }, messages[0]));
+    input.insertAdjacentElement(
+      "afterend",
+      el("span", { className: "field-error" }, messages[0])
+    );
   }
 }
 
-// Wires a form to an endpoint. `build` turns form data into the request body; `onSuccess` handles the reply.
+// ---------- Form Handler ----------
 function handleForm(form, { path, build, onSuccess }) {
+  if (!form) return;
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     clearErrors(form);
     setStatus(form, "Sending…");
+
     const button = form.querySelector("button[type=submit]");
-    button.disabled = true;
+    if (button) button.disabled = true;
+
     try {
-      const data = await request(typeof path === "function" ? path() : path, {
-        method: "POST",
-        body: JSON.stringify(build(Object.fromEntries(new FormData(form)))),
-      });
+      const data = await request(
+        typeof path === "function" ? path() : path,
+        {
+          method: "POST",
+          body: JSON.stringify(
+            build(Object.fromEntries(new FormData(form)))
+          ),
+        }
+      );
+
       setStatus(form, "");
       onSuccess(data, form);
     } catch (err) {
       if (err.fieldErrors) showFieldErrors(form, err.fieldErrors);
-      setStatus(form, err.fieldErrors ? "Please fix the highlighted fields." : err.message, true);
+
+      setStatus(
+        form,
+        err.fieldErrors
+          ? "Please fix the highlighted fields."
+          : err.message,
+        true
+      );
     } finally {
-      button.disabled = false;
+      if (button) button.disabled = false;
     }
   });
 }
@@ -78,24 +123,143 @@ function handleForm(form, { path, build, onSuccess }) {
 async function loadAnnouncements() {
   const list = document.getElementById("announcement-list");
   const latest = document.getElementById("latest-news");
+
+  if (!list) return;
+
   try {
-    const items = await request("/announcements");
+    const result = await request("/announcements");
+    const items = result.data || [];
+
     list.replaceChildren();
+
     if (!items.length) {
-      list.append(el("p", { className: "muted" }, "No announcements right now. Check back soon."));
+      list.append(
+        el(
+          "p",
+          { className: "muted" },
+          "No announcements right now. Check back soon."
+        )
+      );
       return;
     }
+
     items.forEach((a) => {
       list.append(
-        el("article", { className: "announcement" },
+        el(
+          "article",
+          { className: "announcement" },
           el("h3", {}, a.title),
-          el("p", { className: "meta" }, `${a.category}, ${formatDate(a.postedAt)}`),
-          el("p", {}, a.body))
+          el("p", { className: "meta" }, formatDate(a.publishedAt)),
+          el("p", {}, a.content)
+        )
       );
     });
-    latest.replaceChildren(el("strong", {}, items[0].title), el("span", { className: "muted" }, items[0].body));
-  } catch {
-    list.replaceChildren(el("p", { className: "status error" }, "We could not load announcements. Please refresh the page."));
+
+    if (latest) {
+      latest.replaceChildren(
+        el("strong", {}, items[0].title),
+        el("span", { className: "muted" }, items[0].content)
+      );
+    }
+  } catch (error) {
+    console.error("Announcements error:", error);
+
+    list.replaceChildren(
+      el(
+        "p",
+        { className: "status error" },
+        "We could not load announcements. Please refresh the page."
+      )
+    );
+  }
+}
+
+// ---------- Sermons ----------
+async function loadSermons() {
+  const list = document.getElementById("sermon-list");
+
+  if (!list) return;
+
+  try {
+    const result = await request("/sermons");
+    const sermons = result.data || [];
+
+    list.replaceChildren();
+
+    if (!sermons.length) {
+      list.append(
+        el(
+          "p",
+          { className: "muted" },
+          "Messages Coming Soon. Check back for our latest sermons."
+        )
+      );
+      return;
+    }
+
+    sermons.forEach((sermon) => {
+      const article = el("article", { className: "sermon" });
+
+      article.append(
+        el("h3", {}, sermon.title),
+        el("p", { className: "meta" },
+          sermon.preacher || "Canaanland Chapel"
+        ),
+        el("p", {}, sermon.description || "")
+      );
+
+      if (sermon.scripture) {
+        article.append(
+          el("p", { className: "meta" }, sermon.scripture)
+        );
+      }
+
+      if (sermon.preachedAt) {
+        article.append(
+          el("p", { className: "meta" }, formatDate(sermon.preachedAt))
+        );
+      }
+
+      if (sermon.videoUrl) {
+        article.append(
+          el(
+            "a",
+            {
+              href: sermon.videoUrl,
+              target: "_blank",
+              rel: "noopener noreferrer",
+            },
+            "Watch Sermon"
+          )
+        );
+      }
+
+      if (sermon.audioUrl) {
+        article.append(
+          el(
+            "a",
+            {
+              href: sermon.audioUrl,
+              target: "_blank",
+              rel: "noopener noreferrer",
+            },
+            "Listen to Sermon"
+          )
+        );
+      }
+
+      list.append(article);
+    });
+  } catch (error) {
+    console.error("Sermons error:", error);
+
+    list.replaceChildren(
+      el(
+        "p",
+        { className: "status error" },
+        "We could not load sermons. Please refresh the page."
+      )
+    );
   }
 }
 
@@ -106,103 +270,145 @@ let selectedDepartment = null;
 
 async function loadDepartments() {
   const grid = document.getElementById("department-list");
-  try {
-    const depts = await request("/departments");
-    grid.replaceChildren();
-    depts.forEach((d) => {
-      const btn = el("button", { className: "btn btn-indigo", type: "button" }, "Join this department");
-      btn.addEventListener("click", () => openJoin(d));
-      grid.append(
-        el("article", { className: "dept" },
-          el("h3", {}, d.name),
-          el("p", {}, d.description),
-          el("p", { className: "time" }, d.meetingTime),
-          btn)
-      );
-    });
-  } catch {
-    grid.replaceChildren(el("p", { className: "status error" }, "We could not load departments. Please refresh the page."));
-  }
+
+  if (!grid) return;
+
+  grid.replaceChildren(
+    el(
+      "p",
+      { className: "muted" },
+      "Department services are currently being connected."
+    )
+  );
 }
 
 function openJoin(dept) {
   selectedDepartment = dept;
-  document.getElementById("join-title").textContent = `Join ${dept.name}`;
+
+  if (!joinDialog || !joinForm) return;
+
+  document.getElementById("join-title").textContent =
+    `Join ${dept.name}`;
+
   joinForm.reset();
   clearErrors(joinForm);
   setStatus(joinForm, "");
   joinDialog.showModal();
 }
 
-document.getElementById("join-cancel").addEventListener("click", () => joinDialog.close());
+if (document.getElementById("join-cancel")) {
+  document
+    .getElementById("join-cancel")
+    .addEventListener("click", () => joinDialog?.close());
+}
 
-handleForm(joinForm, {
-  path: () => `/departments/${selectedDepartment.id}/join`,
-  build: (d) => d,
-  onSuccess: (data, form) => {
-    setStatus(form, data.message);
-    setTimeout(() => joinDialog.close(), 2500);
-  },
-});
+// ---------- Prayer & Suggestions ----------
+const prayerForm = document.getElementById("prayer-form");
 
-// ---------- Prayer & suggestions ----------
-handleForm(document.getElementById("prayer-form"), {
-  path: "/prayer-requests",
-  build: (d) => d,
-  onSuccess: (data, form) => { form.reset(); setStatus(form, data.message); },
-});
+if (prayerForm) {
+  prayerForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    setStatus(
+      prayerForm,
+      "Prayer request submissions are being connected. Please check back soon."
+    );
+  });
+}
 
-handleForm(document.getElementById("suggestion-form"), {
-  path: "/suggestions",
-  build: (d) => d,
-  onSuccess: (data, form) => { form.reset(); setStatus(form, data.message); },
-});
+const suggestionForm = document.getElementById("suggestion-form");
+
+if (suggestionForm) {
+  suggestionForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    setStatus(
+      suggestionForm,
+      "Suggestion submissions are being connected. Please check back soon."
+    );
+  });
+}
 
 // ---------- Giving ----------
 const giveForm = document.getElementById("give-form");
-const amountInput = giveForm.elements.amount;
-const quickAmounts = giveForm.querySelectorAll(".amounts button");
 
-quickAmounts.forEach((b) =>
-  b.addEventListener("click", () => {
-    amountInput.value = b.dataset.amount;
-    syncAmountButtons();
-  })
-);
-amountInput.addEventListener("input", syncAmountButtons);
+if (giveForm) {
+  const amountInput = giveForm.elements.amount;
+  const quickAmounts = giveForm.querySelectorAll(".amounts button");
 
-function syncAmountButtons() {
-  quickAmounts.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.amount === amountInput.value)));
+  quickAmounts.forEach((b) =>
+    b.addEventListener("click", () => {
+      amountInput.value = b.dataset.amount;
+      syncAmountButtons();
+    })
+  );
+
+  amountInput.addEventListener("input", syncAmountButtons);
+
+  function syncAmountButtons() {
+    quickAmounts.forEach((b) =>
+      b.setAttribute(
+        "aria-pressed",
+        String(b.dataset.amount === amountInput.value)
+      )
+    );
+  }
 }
 
 function renderBank(info, reference) {
   const box = document.getElementById("bank-info");
+
+  if (!box) return;
+
   box.hidden = false;
+
   box.replaceChildren(
-    el("h3", {}, reference ? "Complete your gift by bank transfer" : "Bank transfer details"),
-    el("p", {}, `${info.bankName}`),
-    el("p", {}, `${info.accountName}, ${info.accountNumber}`),
-    ...(reference ? [el("p", {}, `Use this reference: `, el("strong", {}, reference))] : [])
+    el(
+      "h3",
+      {},
+      reference
+        ? "Complete your gift by bank transfer"
+        : "Bank transfer details"
+    ),
+    el("p", {}, info.bankName || ""),
+    el(
+      "p",
+      {},
+      `${info.accountName || ""}, ${info.accountNumber || ""}`
+    ),
+    ...(reference
+      ? [
+          el(
+            "p",
+            {},
+            "Use this reference: ",
+            el("strong", {}, reference)
+          ),
+        ]
+      : [])
   );
 }
 
-handleForm(giveForm, {
-  path: "/donations",
-  build: (d) => ({ ...d, amount: Number(d.amount) }),
-  onSuccess: (data, form) => {
-    renderBank(data, data.reference);
-    form.reset();
-    syncAmountButtons();
-    setStatus(form, data.message);
-  },
-});
+if (giveForm) {
+  giveForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    setStatus(
+      giveForm,
+      "Giving services are being connected. Please check back soon."
+    );
+  });
+}
 
 async function loadGivingInfo() {
-  try { renderBank(await request("/giving-info")); } catch { /* optional */ }
+  // Giving API will be connected when its backend endpoints are ready.
 }
 
 // ---------- Init ----------
-document.getElementById("year").textContent = new Date().getFullYear();
+const yearElement = document.getElementById("year");
+
+if (yearElement) {
+  yearElement.textContent = new Date().getFullYear();
+}
+
 loadAnnouncements();
+loadSermons();
 loadDepartments();
 loadGivingInfo();
