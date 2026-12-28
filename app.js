@@ -268,19 +268,76 @@ const joinDialog = document.getElementById("join-dialog");
 const joinForm = document.getElementById("join-form");
 let selectedDepartment = null;
 
+
 async function loadDepartments() {
   const grid = document.getElementById("department-list");
 
   if (!grid) return;
 
   grid.replaceChildren(
-    el(
-      "p",
-      { className: "muted" },
-      "Department services are currently being connected."
-    )
+    el("p", { className: "muted" }, "Loading departments...")
   );
+
+  try {
+    const result = await request("/departments");
+    const departments = result.data || [];
+
+    grid.replaceChildren();
+
+    if (!departments.length) {
+      grid.append(
+        el("p", { className: "muted" }, "No departments available yet.")
+      );
+      return;
+    }
+
+    departments.forEach((dept) => {
+      const card = el("article", { className: "dept" });
+
+      card.append(
+        el("h3", {}, dept.name),
+        el("p", { className: "dept-description" }, dept.description || "")
+      );
+
+      if (dept.leaderName) {
+        const leaders = el("details", { className: "dept-leaders" });
+
+        leaders.append(
+          el("summary", {}, "View Department Leaders"),
+          el("p", { className: "department-leaders" }, dept.leaderName)
+        );
+
+        card.append(leaders);
+      }
+
+      card.append(
+        el(
+          "button",
+          {
+            type: "button",
+            className: "btn btn-indigo",
+            onclick: () => openJoin(dept)
+          },
+          "Join Department"
+        )
+      );
+
+      grid.append(card);
+    });
+
+  } catch (error) {
+    console.error("Departments error:", error);
+
+    grid.replaceChildren(
+      el(
+        "p",
+        { className: "status error" },
+        "We could not load departments. Please refresh the page."
+      )
+    );
+  }
 }
+
 
 function openJoin(dept) {
   selectedDepartment = dept;

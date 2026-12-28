@@ -84,12 +84,74 @@ a { color: inherit; }
 .announcement p { max-width: 70ch; margin: 0; }
 
 /* Departments */
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.2rem; margin-top: 1.5rem; }
-.dept { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 1.3rem; display: flex; flex-direction: column; gap: .5rem; }
-.dept h3 { font-size: 1.25rem; margin: 0; }
-.dept p { margin: 0; color: var(--muted); }
-.dept .time { font-size: .92rem; color: var(--olive); font-weight: 600; }
-.dept .btn { margin-top: auto; align-self: flex-start; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+  align-items: start;
+}
+
+.dept {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .65rem;
+  box-shadow: 0 2px 8px rgba(28, 37, 65, .04);
+}
+
+.dept h3 {
+  font-size: 1.15rem;
+  margin: 0;
+  color: var(--indigo);
+}
+
+.dept p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.dept-description {
+  font-size: .92rem;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.dept-leaders {
+  border-top: 1px solid var(--line);
+  padding-top: .6rem;
+  font-size: .88rem;
+}
+
+.dept-leaders summary {
+  cursor: pointer;
+  color: var(--olive);
+  font-family: var(--head);
+  font-weight: 700;
+}
+
+.dept-leaders[open] summary {
+  margin-bottom: .5rem;
+}
+
+.department-leaders {
+  white-space: pre-line;
+  line-height: 1.6;
+  font-size: .85rem;
+}
+
+.dept .btn {
+  margin-top: .2rem;
+  align-self: flex-start;
+  font-size: .88rem;
+  padding: .5rem .85rem;
+}
 
 /* Forms */
 .form { display: grid; gap: 1rem; }
@@ -134,4 +196,23 @@ dialog::backdrop { background: rgba(24, 29, 48, .6); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition: none !important; }
+}
+@media (max-width: 480px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: .8rem;
+  }
+
+  .dept {
+    padding: .9rem;
+  }
+
+  .dept h3 {
+    font-size: 1.1rem;
+  }
+
+  .dept .btn {
+    width: 100%;
+    text-align: center;
+  }
 }
