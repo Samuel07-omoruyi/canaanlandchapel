@@ -1,13 +1,108 @@
 
-import { Router, Request, Response } from "express";
+import { Router, Request, Response, NextFunction } from "express";
 import { Pool } from "pg";
+import multer from "multer";
 import { authenticateAdmin } from "../auth/authMiddleware.js";
+import cloudinary from "./cloudinary.js";
 
 const router = Router();
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
+
+// ==========================================
+// FILE UPLOAD CONFIGURATION
+// ==========================================
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 100 * 1024 * 1024, // 100 MB per file
+    files: 2,
+  },
+  fileFilter: (_req, file, callback) => {
+    const isVideo = file.fieldname === "videoFile" &&
+      file.mimetype.startsWith("video/");
+
+    const isAudio = file.fieldname === "audioFile" &&
+      file.mimetype.startsWith("audio/");
+
+    if (isVideo || isAudio) {
+      return callback(null, true);
+    }
+
+    return callback(
+      new Error("Please upload a valid video or audio file.")
+    );
+  },
+});
+
+const sermonUpload = upload.fields([
+  { name: "videoFile", maxCount: 1 },
+  { name: "audioFile", maxCount: 1 },
+]);
+
+function handleSermonUploads(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  sermonUpload(req, res, (error) => {
+    if (error) {
+      return res.status(400).json({
+        status: "Error",
+        message: error.message || "File upload failed.",
+      });
+    }
+
+    next();
+  });
+}
+
+function getUploadedFile(
+  req: Request,
+  fieldName: string
+): Express.Multer.File | undefined {
+  const files = req.files as
+    | { [fieldname: string]: Express.Multer.File[] }
+    | undefined;
+
+  return files?.[fieldName]?.[0];
+}
+
+// ==========================================
+// UPLOAD TO CLOUDINARY
+// ==========================================
+
+function uploadToCloudinary(
+  file: Express.Multer.File,
+  resourceType: "video"
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: "canaanland-chapel/sermons",
+        resource_type: resourceType,
+        use_filename: true,
+        unique_filename: true,
+      },
+      (error, result) => {
+        if (error) {
+          return reject(error);
+        }
+
+        if (!result?.secure_url) {
+          return reject(new Error("Cloudinary did not return a file URL."));
+        }
+
+        resolve(result.secure_url);
+      }
+    );
+
+    stream.end(file.buffer);
+  });
+}
 
 // ==========================================
 // GET /api/sermons
@@ -88,6 +183,7 @@ router.get(
 router.post(
   "/",
   authenticateAdmin,
+  handleSermonUploads,
   async (req: Request, res: Response) => {
     try {
       const {
@@ -113,9 +209,7 @@ router.post(
       }
 
       if (
-        preachedAt !== undefined &&
-        preachedAt !== null &&
-        preachedAt !== "" &&
+        preachedAt &&
         Number.isNaN(Date.parse(preachedAt))
       ) {
         return res.status(400).json({
@@ -123,6 +217,20 @@ router.post(
           message: "Invalid sermon date.",
         });
       }
+
+      const videoFile = getUploadedFile(req, "videoFile");
+      const audioFile = getUploadedFile(req, "audioFile");
+
+      const uploadedVideoUrl = videoFile
+        ? await uploadToCloudinary(videoFile, "video")
+        : null;
+
+      const uploadedAudioUrl = audioFile
+        ? await uploadToCloudinary(audioFile, "video")
+        : null;
+
+      const finalVideoUrl = uploadedVideoUrl || videoUrl || null;
+      const finalAudioUrl = uploadedAudioUrl || audioUrl || null;
 
       const result = await pool.query(
         `
@@ -147,8 +255,8 @@ router.post(
           preacher.trim(),
           description || null,
           scripture || null,
-          videoUrl || null,
-          audioUrl || null,
+          finalVideoUrl,
+          finalAudioUrl,
           preachedAt || null,
           Number(res.locals.adminId),
         ]
@@ -179,6 +287,7 @@ router.post(
 router.put(
   "/:id",
   authenticateAdmin,
+  handleSermonUploads,
   async (req: Request, res: Response) => {
     try {
       const id = Number(req.params.id);
@@ -213,9 +322,7 @@ router.put(
       }
 
       if (
-        preachedAt !== undefined &&
-        preachedAt !== null &&
-        preachedAt !== "" &&
+        preachedAt &&
         Number.isNaN(Date.parse(preachedAt))
       ) {
         return res.status(400).json({
@@ -223,6 +330,17 @@ router.put(
           message: "Invalid sermon date.",
         });
       }
+
+      const videoFile = getUploadedFile(req, "videoFile");
+      const audioFile = getUploadedFile(req, "audioFile");
+
+      const uploadedVideoUrl = videoFile
+        ? await uploadToCloudinary(videoFile, "video")
+        : null;
+
+      const uploadedAudioUrl = audioFile
+        ? await uploadToCloudinary(audioFile, "video")
+        : null;
 
       const result = await pool.query(
         `
@@ -244,8 +362,8 @@ router.put(
           preacher.trim(),
           description || null,
           scripture || null,
-          videoUrl || null,
-          audioUrl || null,
+          uploadedVideoUrl || videoUrl || null,
+          uploadedAudioUrl || audioUrl || null,
           preachedAt || null,
           id,
         ]

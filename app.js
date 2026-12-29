@@ -10,18 +10,21 @@ async function request(path, options = {}) {
   });
 
   let data = null;
+
   try {
     data = await res.json();
   } catch {
-    /* empty body */
+    // Empty response body
   }
 
   if (!res.ok) {
     const err = new Error(
       data?.message || data?.title || "Something went wrong. Please try again."
     );
+
     err.fieldErrors = data?.errors || null;
     err.status = res.status;
+
     throw err;
   }
 
@@ -46,10 +49,11 @@ const formatDate = (iso) => {
 };
 
 const naira = (n) =>
-  "₦" + Number(n).toLocaleString("en-NG");
+  "\u20A6" + Number(n).toLocaleString("en-NG");
 
 function setStatus(form, text, isError = false) {
-  const status = form.querySelector(".status");
+  const status = form?.querySelector(".status");
+
   if (!status) return;
 
   status.textContent = text;
@@ -58,6 +62,7 @@ function setStatus(form, text, isError = false) {
 
 function clearErrors(form) {
   form.querySelectorAll(".field-error").forEach((n) => n.remove());
+
   form.querySelectorAll("[aria-invalid]").forEach((n) =>
     n.removeAttribute("aria-invalid")
   );
@@ -71,6 +76,7 @@ function showFieldErrors(form, fieldErrors) {
     if (!input) continue;
 
     input.setAttribute("aria-invalid", "true");
+
     input.insertAdjacentElement(
       "afterend",
       el("span", { className: "field-error" }, messages[0])
@@ -84,10 +90,12 @@ function handleForm(form, { path, build, onSuccess }) {
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+
     clearErrors(form);
-    setStatus(form, "Sending…");
+    setStatus(form, "Sending...");
 
     const button = form.querySelector("button[type=submit]");
+
     if (button) button.disabled = true;
 
     try {
@@ -104,7 +112,9 @@ function handleForm(form, { path, build, onSuccess }) {
       setStatus(form, "");
       onSuccess(data, form);
     } catch (err) {
-      if (err.fieldErrors) showFieldErrors(form, err.fieldErrors);
+      if (err.fieldErrors) {
+        showFieldErrors(form, err.fieldErrors);
+      }
 
       setStatus(
         form,
@@ -128,9 +138,12 @@ async function loadAnnouncements() {
 
   try {
     const result = await request("/announcements");
+
     const items = (result.data || []).sort(
-  (a, b) => new Date(b.publishedAt) - new Date(a.publishedAt)
-);
+      (a, b) =>
+        new Date(b.publishedAt) - new Date(a.publishedAt)
+    );
+
     list.replaceChildren();
 
     if (!items.length) {
@@ -141,6 +154,7 @@ async function loadAnnouncements() {
           "No announcements right now. Check back soon."
         )
       );
+
       return;
     }
 
@@ -175,11 +189,110 @@ async function loadAnnouncements() {
   }
 }
 
+// ---------- Sermon Media Helpers ----------
+
+function getYouTubeEmbedUrl(value) {
+  try {
+    const url = new URL(value);
+    let videoId = "";
+
+    if (
+      url.hostname === "youtu.be" ||
+      url.hostname === "www.youtu.be"
+    ) {
+      videoId = url.pathname.slice(1);
+    } else if (
+      url.hostname === "youtube.com" ||
+      url.hostname === "www.youtube.com" ||
+      url.hostname === "m.youtube.com" ||
+      url.hostname === "youtube-nocookie.com"
+    ) {
+      videoId =
+        url.searchParams.get("v") ||
+        url.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/)?.[1] ||
+        "";
+    }
+
+    if (!videoId) return null;
+
+    return (
+      "https://www.youtube-nocookie.com/embed/" +
+      encodeURIComponent(videoId)
+    );
+  } catch {
+    return null;
+  }
+}
+
+function isDirectVideoFile(value) {
+  try {
+    const url = new URL(value);
+
+    return (
+      ["http:", "https:"].includes(url.protocol) &&
+      /\.(mp4|webm|ogg|mov)$/i.test(url.pathname)
+    );
+  } catch {
+    return false;
+  }
+}
+
+function createSermonVideo(videoUrl, title) {
+  const youtubeUrl = getYouTubeEmbedUrl(videoUrl);
+
+  if (youtubeUrl) {
+    const iframe = el("iframe", {
+      src: youtubeUrl,
+      title: `Watch ${title}`,
+      allow:
+        "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
+      allowFullscreen: true,
+      loading: "lazy",
+      referrerPolicy: "strict-origin-when-cross-origin",
+    });
+
+    iframe.style.width = "100%";
+    iframe.style.aspectRatio = "16 / 9";
+    iframe.style.border = "0";
+    iframe.style.display = "block";
+
+    return iframe;
+  }
+
+  if (isDirectVideoFile(videoUrl)) {
+    const video = el("video", {
+      controls: true,
+      playsInline: true,
+      preload: "metadata",
+    });
+
+    video.src = videoUrl;
+    video.style.width = "100%";
+    video.style.display = "block";
+
+    return video;
+  }
+
+  // Other video links open externally.
+  return el(
+    "a",
+    {
+      href: videoUrl,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      className: "sermon-watch",
+    },
+    "▶ Watch Sermon"
+  );
+}
+
 // ---------- Sermons ----------
 async function loadSermons() {
   const list = document.getElementById("sermon-list");
 
   if (!list) return;
+
+  list.classList.add("sermon-grid");
 
   try {
     const result = await request("/sermons");
@@ -195,60 +308,127 @@ async function loadSermons() {
           "Messages Coming Soon. Check back for our latest sermons."
         )
       );
+
       return;
     }
 
     sermons.forEach((sermon) => {
-      const article = el("article", { className: "sermon" });
+      const article = el("article", {
+        className: "sermon-card",
+      });
 
-      article.append(
-        el("h3", {}, sermon.title),
-        el("p", { className: "meta" },
-          sermon.preacher || "Canaanland Chapel"
+      const media = el("div", {
+        className: "sermon-media",
+      });
+
+      const content = el("div", {
+        className: "sermon-content",
+      });
+
+      // Video section
+      if (sermon.videoUrl) {
+        const videoElement = createSermonVideo(
+          sermon.videoUrl,
+          sermon.title
+        );
+
+        media.replaceChildren(videoElement);
+
+        media.style.height = "auto";
+        media.style.padding = "0";
+      } else {
+        media.append(
+          el(
+            "span",
+            { className: "sermon-media-icon" },
+            "▶"
+          ),
+          el(
+            "span",
+            { className: "sermon-media-label" },
+            "CANAANLAND CHAPEL"
+          )
+        );
+      }
+
+      article.append(media);
+
+      // Sermon information
+      content.append(
+        el(
+          "h3",
+          { className: "sermon-title" },
+          sermon.title
         ),
-        el("p", {}, sermon.description || "")
+        el(
+          "p",
+          { className: "sermon-preacher" },
+          sermon.preacher || "Canaanland Chapel"
+        )
       );
 
+      if (sermon.description) {
+        content.append(
+          el(
+            "p",
+            { className: "sermon-description" },
+            sermon.description
+          )
+        );
+      }
+
       if (sermon.scripture) {
-        article.append(
-          el("p", { className: "meta" }, sermon.scripture)
+        content.append(
+          el(
+            "p",
+            { className: "sermon-scripture" },
+            sermon.scripture
+          )
         );
       }
 
       if (sermon.preachedAt) {
-        article.append(
-          el("p", { className: "meta" }, formatDate(sermon.preachedAt))
-        );
-      }
-
-      if (sermon.videoUrl) {
-        article.append(
+        content.append(
           el(
-            "a",
-            {
-              href: sermon.videoUrl,
-              target: "_blank",
-              rel: "noopener noreferrer",
-            },
-            "Watch Sermon"
+            "p",
+            { className: "sermon-date" },
+            "📅 " + formatDate(sermon.preachedAt)
           )
         );
       }
 
+      // Audio section
       if (sermon.audioUrl) {
-        article.append(
+        const audio = el("audio", {
+          controls: true,
+          preload: "metadata",
+        });
+
+        audio.src = sermon.audioUrl;
+        audio.style.width = "100%";
+
+        content.append(
           el(
-            "a",
-            {
-              href: sermon.audioUrl,
-              target: "_blank",
-              rel: "noopener noreferrer",
-            },
-            "Listen to Sermon"
+            "p",
+            { className: "sermon-scripture" },
+            "🎵 Listen to this message"
+          ),
+          audio
+        );
+      }
+
+      // No recording available
+      if (!sermon.videoUrl && !sermon.audioUrl) {
+        content.append(
+          el(
+            "span",
+            { className: "sermon-unavailable" },
+            "Recording not available yet"
           )
         );
       }
 
+      article.append(content);
       list.append(article);
     });
   } catch (error) {
@@ -267,8 +447,8 @@ async function loadSermons() {
 // ---------- Departments ----------
 const joinDialog = document.getElementById("join-dialog");
 const joinForm = document.getElementById("join-form");
-let selectedDepartment = null;
 
+let selectedDepartment = null;
 
 async function loadDepartments() {
   const grid = document.getElementById("department-list");
@@ -287,25 +467,42 @@ async function loadDepartments() {
 
     if (!departments.length) {
       grid.append(
-        el("p", { className: "muted" }, "No departments available yet.")
+        el(
+          "p",
+          { className: "muted" },
+          "No departments available yet."
+        )
       );
+
       return;
     }
 
     departments.forEach((dept) => {
-      const card = el("article", { className: "dept" });
+      const card = el("article", {
+        className: "dept",
+      });
 
       card.append(
         el("h3", {}, dept.name),
-        el("p", { className: "dept-description" }, dept.description || "")
+        el(
+          "p",
+          { className: "dept-description" },
+          dept.description || ""
+        )
       );
 
       if (dept.leaderName) {
-        const leaders = el("details", { className: "dept-leaders" });
+        const leaders = el("details", {
+          className: "dept-leaders",
+        });
 
         leaders.append(
           el("summary", {}, "View Department Leaders"),
-          el("p", { className: "department-leaders" }, dept.leaderName)
+          el(
+            "p",
+            { className: "department-leaders" },
+            dept.leaderName
+          )
         );
 
         card.append(leaders);
@@ -317,7 +514,7 @@ async function loadDepartments() {
           {
             type: "button",
             className: "btn btn-indigo",
-            onclick: () => openJoin(dept)
+            onclick: () => openJoin(dept),
           },
           "Join Department"
         )
@@ -325,7 +522,6 @@ async function loadDepartments() {
 
       grid.append(card);
     });
-
   } catch (error) {
     console.error("Departments error:", error);
 
@@ -339,7 +535,6 @@ async function loadDepartments() {
   }
 }
 
-
 function openJoin(dept) {
   selectedDepartment = dept;
 
@@ -351,6 +546,7 @@ function openJoin(dept) {
   joinForm.reset();
   clearErrors(joinForm);
   setStatus(joinForm, "");
+
   joinDialog.showModal();
 }
 
@@ -366,6 +562,7 @@ const prayerForm = document.getElementById("prayer-form");
 if (prayerForm) {
   prayerForm.addEventListener("submit", (e) => {
     e.preventDefault();
+
     setStatus(
       prayerForm,
       "Prayer request submissions are being connected. Please check back soon."
@@ -378,6 +575,7 @@ const suggestionForm = document.getElementById("suggestion-form");
 if (suggestionForm) {
   suggestionForm.addEventListener("submit", (e) => {
     e.preventDefault();
+
     setStatus(
       suggestionForm,
       "Suggestion submissions are being connected. Please check back soon."
@@ -392,9 +590,9 @@ if (giveForm) {
   const amountInput = giveForm.elements.amount;
   const quickAmounts = giveForm.querySelectorAll(".amounts button");
 
-  quickAmounts.forEach((b) =>
-    b.addEventListener("click", () => {
-      amountInput.value = b.dataset.amount;
+  quickAmounts.forEach((button) =>
+    button.addEventListener("click", () => {
+      amountInput.value = button.dataset.amount;
       syncAmountButtons();
     })
   );
@@ -402,10 +600,10 @@ if (giveForm) {
   amountInput.addEventListener("input", syncAmountButtons);
 
   function syncAmountButtons() {
-    quickAmounts.forEach((b) =>
-      b.setAttribute(
+    quickAmounts.forEach((button) =>
+      button.setAttribute(
         "aria-pressed",
-        String(b.dataset.amount === amountInput.value)
+        String(button.dataset.amount === amountInput.value)
       )
     );
   }
@@ -448,6 +646,7 @@ function renderBank(info, reference) {
 if (giveForm) {
   giveForm.addEventListener("submit", (e) => {
     e.preventDefault();
+
     setStatus(
       giveForm,
       "Giving services are being connected. Please check back soon."

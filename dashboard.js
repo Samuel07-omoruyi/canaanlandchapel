@@ -25,6 +25,10 @@ let records = {
   departments: []
 };
 
+// ==========================================
+// MESSAGES AND HELPERS
+// ==========================================
+
 function showMessage(message, isError = false) {
   dashboardMessage.textContent = message;
   dashboardMessage.classList.toggle("error", isError);
@@ -40,14 +44,25 @@ function escapeHTML(value = "") {
   })[character]);
 }
 
+// ==========================================
+// API REQUEST
+// Supports JSON and FormData uploads
+// ==========================================
+
 async function apiRequest(endpoint, options = {}) {
+  const isFormData = options.body instanceof FormData;
+
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    ...(!isFormData
+      ? { "Content-Type": "application/json" }
+      : {}),
+    ...options.headers
+  };
+
   const response = await fetch(`${API}${endpoint}`, {
     ...options,
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-      ...options.headers
-    }
+    headers
   });
 
   const data = await response.json().catch(() => ({}));
@@ -59,6 +74,10 @@ async function apiRequest(endpoint, options = {}) {
   return data;
 }
 
+// ==========================================
+// NAVIGATION
+// ==========================================
+
 function showSection(name) {
   if (!sectionNames.includes(name)) return;
 
@@ -67,7 +86,10 @@ function showSection(name) {
   });
 
   document.querySelectorAll(".nav-item").forEach(button => {
-    button.classList.toggle("active", button.dataset.section === name);
+    button.classList.toggle(
+      "active",
+      button.dataset.section === name
+    );
   });
 
   const section = document.getElementById(`${name}-section`);
@@ -79,6 +101,10 @@ function showSection(name) {
 
   showMessage("");
 }
+
+// ==========================================
+// ADMIN VERIFICATION
+// ==========================================
 
 async function verifyAdmin() {
   if (!token) {
@@ -96,21 +122,28 @@ async function verifyAdmin() {
     }
 
     return true;
+
   } catch (error) {
     sessionStorage.removeItem("adminToken");
     sessionStorage.removeItem("adminDetails");
+
     window.location.href = "/admin.html";
     return false;
   }
 }
 
+// ==========================================
+// LOAD RECORDS
+// ==========================================
+
 async function loadRecords() {
   try {
-    const [announcements, sermons, departments] = await Promise.all([
-      apiRequest("/announcements/admin/all"),
-      apiRequest("/sermons/admin/all"),
-      apiRequest("/departments/admin/all")
-    ]);
+    const [announcements, sermons, departments] =
+      await Promise.all([
+        apiRequest("/announcements/admin/all"),
+        apiRequest("/sermons/admin/all"),
+        apiRequest("/departments/admin/all")
+      ]);
 
     records.announcements = announcements.data || [];
     records.sermons = sermons.data || [];
@@ -134,11 +167,16 @@ async function loadRecords() {
   }
 }
 
+// ==========================================
+// ANNOUNCEMENTS
+// ==========================================
+
 function renderAnnouncements() {
   const container = document.getElementById("announcements-content");
 
   if (!records.announcements.length) {
-    container.innerHTML = "<p>No announcements have been created yet.</p>";
+    container.innerHTML =
+      "<p>No announcements have been created yet.</p>";
     return;
   }
 
@@ -149,18 +187,28 @@ function renderAnnouncements() {
         <p>${escapeHTML(item.content)}</p>
         <small>${item.isPublished ? "Published" : "Draft"}</small>
       </div>
+
       <div class="record-actions">
-        <button class="btn btn-indigo" data-action="publish-announcement"
+        <button class="btn btn-indigo"
+          data-action="publish-announcement"
           data-id="${escapeHTML(item.id)}"
           data-published="${!item.isPublished}">
           ${item.isPublished ? "Unpublish" : "Publish"}
         </button>
-        <button class="btn btn-danger" data-action="delete-announcement"
-          data-id="${escapeHTML(item.id)}">Delete</button>
+
+        <button class="btn btn-danger"
+          data-action="delete-announcement"
+          data-id="${escapeHTML(item.id)}">
+          Delete
+        </button>
       </div>
     </article>
   `).join("");
 }
+
+// ==========================================
+// SERMONS
+// ==========================================
 
 function renderSermons() {
   const container = document.getElementById("sermons-content");
@@ -176,26 +224,52 @@ function renderSermons() {
         <h3>${escapeHTML(item.title)}</h3>
         <p>Preacher: ${escapeHTML(item.preacher)}</p>
         <p>${escapeHTML(item.scripture || "")}</p>
-        <small>${item.isPublished ? "Published" : "Draft"}</small>
+
+        <small>
+          ${item.isPublished ? "Published" : "Draft"}
+        </small>
+
+        <p>
+          ${item.videoUrl ? "Video attached" : "No video"}
+          |
+          ${item.audioUrl ? "Audio attached" : "No audio"}
+        </p>
       </div>
+
       <div class="record-actions">
-        <button class="btn btn-indigo" data-action="publish-sermon"
+        <button class="btn btn-gold"
+          data-action="edit-sermon"
+          data-id="${escapeHTML(item.id)}">
+          Edit
+        </button>
+
+        <button class="btn btn-indigo"
+          data-action="publish-sermon"
           data-id="${escapeHTML(item.id)}"
           data-published="${!item.isPublished}">
           ${item.isPublished ? "Unpublish" : "Publish"}
         </button>
-        <button class="btn btn-danger" data-action="delete-sermon"
-          data-id="${escapeHTML(item.id)}">Delete</button>
+
+        <button class="btn btn-danger"
+          data-action="delete-sermon"
+          data-id="${escapeHTML(item.id)}">
+          Delete
+        </button>
       </div>
     </article>
   `).join("");
 }
 
+// ==========================================
+// DEPARTMENTS
+// ==========================================
+
 function renderDepartments() {
   const container = document.getElementById("departments-content");
 
   if (!records.departments.length) {
-    container.innerHTML = "<p>No departments have been added yet.</p>";
+    container.innerHTML =
+      "<p>No departments have been added yet.</p>";
     return;
   }
 
@@ -211,7 +285,9 @@ function renderDepartments() {
       <div class="record-actions">
         <button class="btn btn-gold"
           data-action="edit-department"
-          data-id="${escapeHTML(item.id)}">Edit</button>
+          data-id="${escapeHTML(item.id)}">
+          Edit
+        </button>
 
         <button class="btn btn-indigo"
           data-action="toggle-department"
@@ -222,13 +298,18 @@ function renderDepartments() {
 
         <button class="btn btn-danger"
           data-action="delete-department"
-          data-id="${escapeHTML(item.id)}">Delete</button>
+          data-id="${escapeHTML(item.id)}">
+          Delete
+        </button>
       </div>
     </article>
   `).join("");
 }
 
-// Create or edit a record
+// ==========================================
+// CREATE OR EDIT RECORD
+// ==========================================
+
 function createRecord(type, existingRecord = null) {
   const isEditing = Boolean(existingRecord);
 
@@ -236,47 +317,107 @@ function createRecord(type, existingRecord = null) {
     announcements: {
       title: "New Announcement",
       fields: [
-        { name: "title", label: "Announcement title", required: true },
-        { name: "content", label: "Announcement content", type: "textarea", required: true }
+        {
+          name: "title",
+          label: "Announcement title",
+          required: true
+        },
+        {
+          name: "content",
+          label: "Announcement content",
+          type: "textarea",
+          required: true
+        }
       ]
     },
 
     sermons: {
       title: "New Sermon",
       fields: [
-        { name: "title", label: "Sermon title", required: true },
-        { name: "preacher", label: "Preacher", required: true },
-        { name: "description", label: "Description" },
-        { name: "scripture", label: "Scripture reference" },
-        { name: "videoUrl", label: "Video URL" },
-        { name: "audioUrl", label: "Audio URL" },
-        { name: "preachedAt", label: "Date preached", type: "date" }
+        {
+          name: "title",
+          label: "Sermon title",
+          required: true
+        },
+        {
+          name: "preacher",
+          label: "Preacher",
+          required: true
+        },
+        {
+          name: "description",
+          label: "Description"
+        },
+        {
+          name: "scripture",
+          label: "Scripture reference"
+        },
+        {
+          name: "videoUrl",
+          label: "Video URL (optional)"
+        },
+        {
+          name: "videoFile",
+          label: "Upload Sermon Video (optional)",
+          type: "file",
+          accept: "video/*"
+        },
+        {
+          name: "audioUrl",
+          label: "Audio URL (optional)"
+        },
+        {
+          name: "audioFile",
+          label: "Upload Sermon Audio (optional)",
+          type: "file",
+          accept: "audio/*"
+        },
+        {
+          name: "preachedAt",
+          label: "Date preached",
+          type: "date"
+        }
       ]
     },
 
     departments: {
       title: "New Department",
       fields: [
-        { name: "name", label: "Department name", required: true },
-        { name: "description", label: "Description", type: "textarea" },
-        { name: "leaderName", label: "HOD, Assistant HODs and Phone Numbers", type: "textarea" }
+        {
+          name: "name",
+          label: "Department name",
+          required: true
+        },
+        {
+          name: "description",
+          label: "Description",
+          type: "textarea"
+        },
+        {
+          name: "leaderName",
+          label: "HOD, Assistant HODs and Phone Numbers",
+          type: "textarea"
+        }
       ]
     }
   };
 
   const config = forms[type];
+
   if (!config) return;
 
   const form = document.createElement("form");
   form.className = "record-form";
 
   const heading = document.createElement("h3");
+
   heading.textContent = isEditing
     ? `Edit ${existingRecord.name || existingRecord.title}`
     : config.title;
 
   form.appendChild(heading);
 
+  // Build form fields
   config.fields.forEach(field => {
     const label = document.createElement("label");
     label.textContent = field.label;
@@ -285,14 +426,23 @@ function createRecord(type, existingRecord = null) {
       field.type === "textarea" ? "textarea" : "input"
     );
 
-    if (field.type && field.type !== "textarea") {
+    if (field.type) {
       input.type = field.type;
+    }
+
+    if (field.accept) {
+      input.accept = field.accept;
     }
 
     input.name = field.name;
     input.required = Boolean(field.required);
 
-    if (isEditing && existingRecord[field.name] != null) {
+    // Do not attempt to prefill file inputs.
+    if (
+      field.type !== "file" &&
+      isEditing &&
+      existingRecord[field.name] != null
+    ) {
       let value = existingRecord[field.name];
 
       if (field.name === "preachedAt" && value) {
@@ -303,49 +453,120 @@ function createRecord(type, existingRecord = null) {
     }
 
     label.appendChild(input);
+
+    // Show existing media during sermon editing.
+    if (
+      isEditing &&
+      type === "sermons" &&
+      field.name === "videoFile" &&
+      existingRecord.videoUrl
+    ) {
+      const info = document.createElement("small");
+      info.textContent = "An existing video is attached. Leave this empty to keep it.";
+      label.appendChild(info);
+    }
+
+    if (
+      isEditing &&
+      type === "sermons" &&
+      field.name === "audioFile" &&
+      existingRecord.audioUrl
+    ) {
+      const info = document.createElement("small");
+      info.textContent = "An existing audio file is attached. Leave this empty to keep it.";
+      label.appendChild(info);
+    }
+
     form.appendChild(label);
   });
 
+  // Submit button
   const submit = document.createElement("button");
+
   submit.type = "submit";
   submit.className = "btn btn-gold";
   submit.textContent = isEditing ? "Save Changes" : "Save";
+
   form.appendChild(submit);
 
+  // Cancel button
   const cancel = document.createElement("button");
+
   cancel.type = "button";
   cancel.className = "btn btn-indigo";
   cancel.textContent = "Cancel";
+
   cancel.addEventListener("click", () => form.remove());
+
   form.appendChild(cancel);
 
   const container = document.getElementById(`${type}-content`);
 
   const previousForm = container.querySelector(".record-form");
+
   if (previousForm) previousForm.remove();
 
   container.prepend(form);
 
+  // ==========================================
+  // FORM SUBMISSION
+  // ==========================================
+
   form.addEventListener("submit", async event => {
     event.preventDefault();
 
-    const body = Object.fromEntries(new FormData(form).entries());
+    const formData = new FormData(form);
 
-    if (type === "sermons" && body.preachedAt) {
-      body.preachedAt = new Date(body.preachedAt).toISOString();
+    // Convert sermon date to ISO format.
+    if (type === "sermons") {
+      const date = formData.get("preachedAt");
+
+      if (date) {
+        formData.set(
+          "preachedAt",
+          new Date(date).toISOString()
+        );
+      }
     }
 
     submit.disabled = true;
-    submit.textContent = isEditing ? "Updating..." : "Saving...";
+
+    submit.textContent = isEditing
+      ? "Updating..."
+      : "Saving...";
 
     try {
       const endpoint = isEditing
         ? `/${type}/${existingRecord.id}`
         : `/${type}`;
 
+      let body;
+      let headers = {};
+
+      if (type === "sermons") {
+        // Remove empty file selections.
+        // Keep only files actually selected by the administrator.
+        ["videoFile", "audioFile"].forEach(fieldName => {
+          const file = formData.get(fieldName);
+
+          if (!(file instanceof File) || file.size === 0) {
+            formData.delete(fieldName);
+          }
+        });
+
+        body = formData;
+      } else {
+        body = JSON.stringify(
+          Object.fromEntries(formData.entries())
+        );
+
+        headers["Content-Type"] = "application/json";
+      }
+
       await apiRequest(endpoint, {
         method: isEditing ? "PUT" : "POST",
-        body: JSON.stringify(body)
+        headers,
+        body
       });
 
       form.remove();
@@ -360,13 +581,20 @@ function createRecord(type, existingRecord = null) {
 
     } catch (error) {
       showMessage(error.message, true);
+
       submit.disabled = false;
-      submit.textContent = isEditing ? "Save Changes" : "Save";
+
+      submit.textContent = isEditing
+        ? "Save Changes"
+        : "Save";
     }
   });
 }
 
-// Edit department
+// ==========================================
+// EDIT DEPARTMENT
+// ==========================================
+
 function editDepartment(id) {
   const department = records.departments.find(
     item => String(item.id) === String(id)
@@ -378,15 +606,51 @@ function editDepartment(id) {
   }
 
   createRecord("departments", department);
+
   document.querySelector("#departments-content .record-form")
-    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    ?.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
 }
+
+// ==========================================
+// EDIT SERMON
+// ==========================================
+
+function editSermon(id) {
+  const sermon = records.sermons.find(
+    item => String(item.id) === String(id)
+  );
+
+  if (!sermon) {
+    showMessage("Sermon not found.", true);
+    return;
+  }
+
+  createRecord("sermons", sermon);
+
+  document.querySelector("#sermons-content .record-form")
+    ?.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+}
+
+// ==========================================
+// RECORD ACTIONS
+// ==========================================
 
 async function handleRecordAction(button) {
   const { action, id, published, active } = button.dataset;
 
   if (action === "edit-department") {
     editDepartment(id);
+    return;
+  }
+
+  if (action === "edit-sermon") {
+    editSermon(id);
     return;
   }
 
@@ -405,37 +669,50 @@ async function handleRecordAction(button) {
     if (action === "publish-announcement") {
       await apiRequest(`/announcements/${id}/publish`, {
         method: "PATCH",
-        body: JSON.stringify({ isPublished: published === "true" })
+        body: JSON.stringify({
+          isPublished: published === "true"
+        })
       });
     }
 
     if (action === "publish-sermon") {
       await apiRequest(`/sermons/${id}/publish`, {
         method: "PATCH",
-        body: JSON.stringify({ isPublished: published === "true" })
+        body: JSON.stringify({
+          isPublished: published === "true"
+        })
       });
     }
 
     if (action === "toggle-department") {
       await apiRequest(`/departments/${id}/active`, {
         method: "PATCH",
-        body: JSON.stringify({ isActive: active === "true" })
+        body: JSON.stringify({
+          isActive: active === "true"
+        })
       });
     }
 
     if (action === "delete-announcement") {
-      await apiRequest(`/announcements/${id}`, { method: "DELETE" });
+      await apiRequest(`/announcements/${id}`, {
+        method: "DELETE"
+      });
     }
 
     if (action === "delete-sermon") {
-      await apiRequest(`/sermons/${id}`, { method: "DELETE" });
+      await apiRequest(`/sermons/${id}`, {
+        method: "DELETE"
+      });
     }
 
     if (action === "delete-department") {
-      await apiRequest(`/departments/${id}`, { method: "DELETE" });
+      await apiRequest(`/departments/${id}`, {
+        method: "DELETE"
+      });
     }
 
     showMessage("Action completed successfully.");
+
     await loadRecords();
 
   } catch (error) {
@@ -443,6 +720,10 @@ async function handleRecordAction(button) {
     button.disabled = false;
   }
 }
+
+// ==========================================
+// EVENT LISTENERS
+// ==========================================
 
 document.querySelectorAll("[data-section]").forEach(button => {
   button.addEventListener("click", () => {
@@ -464,14 +745,22 @@ document.getElementById("add-department").addEventListener("click", () => {
 
 document.addEventListener("click", event => {
   const button = event.target.closest("[data-action]");
-  if (button) handleRecordAction(button);
+
+  if (button) {
+    handleRecordAction(button);
+  }
 });
 
 document.getElementById("logout-button").addEventListener("click", () => {
   sessionStorage.removeItem("adminToken");
   sessionStorage.removeItem("adminDetails");
+
   window.location.href = "/admin.html";
 });
+
+// ==========================================
+// START DASHBOARD
+// ==========================================
 
 async function startDashboard() {
   const isAdmin = await verifyAdmin();
@@ -479,6 +768,7 @@ async function startDashboard() {
   if (!isAdmin) return;
 
   showSection("overview");
+
   await loadRecords();
 }
 
