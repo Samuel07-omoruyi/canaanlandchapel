@@ -604,17 +604,36 @@ textarea[aria-invalid="true"] {
 
 .bank {
   margin-top: 1.5rem;
-  padding: 1rem 1.2rem;
-  border: 1px dashed rgba(255,255,255,.5);
-  border-radius: 8px;
+  padding: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
 }
 
 .bank h3 {
-  font-size: 1.1rem;
+  margin-top: 0;
+  margin-bottom: 1.2rem;
+  font-size: 1.2rem;
 }
 
 .bank p {
-  margin: 0;
+  margin: 0 0 1rem;
+  line-height: 1.6;
+}
+
+.bank #church-account-number {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.bank .btn {
+  margin-top: 0.5rem;
+}
+
+.bank .muted {
+  margin-top: 1.2rem;
+  color: #d9deec;
 }
 
 .receipt {

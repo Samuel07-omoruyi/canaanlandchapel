@@ -760,6 +760,26 @@ async function loadGivingInfo() {
   // Giving API will be connected when its backend endpoints are ready.
 }
 
+// ---------- Copy Church Account Number ----------
+const copyAccountButton = document.getElementById("copy-account-number");
+const churchAccountNumber = document.getElementById("church-account-number");
+const copyAccountStatus = document.getElementById("copy-account-status");
+
+if (copyAccountButton && churchAccountNumber && copyAccountStatus) {
+  copyAccountButton.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(
+        churchAccountNumber.textContent.trim()
+      );
+
+      copyAccountStatus.textContent = "Account number copied successfully!";
+    } catch (error) {
+      copyAccountStatus.textContent =
+        "Unable to copy. Please copy the account number manually.";
+    }
+  });
+}
+
 // ---------- Init ----------
 const yearElement = document.getElementById("year");
 

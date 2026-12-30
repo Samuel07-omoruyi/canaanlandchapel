@@ -258,78 +258,60 @@
 
 
   <!-- GIVING SECTION -->
-  <section id="give" class="section give">
+<section id="give" class="section give">
 
-    <div class="split">
+  <div class="split">
 
-      <div>
-        <h2>Give</h2>
+    <div>
+      <h2>Give</h2>
 
-        <p class="lead">
-          Your giving supports worship, outreach and the care of families
-          in our community.
-        </p>
+      <p class="lead">
+        Your giving supports worship, outreach and the care of families
+        in our community.
+      </p>
 
-        <div class="bank" id="bank-info" hidden></div>
-      </div>
+      <p>
+        Thank you for your generosity. You can support Canaanland Chapel
+        through the bank account below.
+      </p>
+    </div>
 
-      <form id="give-form" class="form" novalidate>
+    <div class="bank" id="bank-info">
 
-        <label>
-          Full name
-          <input name="donorName" autocomplete="name" required maxlength="100">
-        </label>
+      <h3>Bank Transfer Details</h3>
 
-        <label>
-          Email
-          <input name="email" type="email" autocomplete="email" required maxlength="150">
-        </label>
+      <p>
+        <strong>Bank:</strong> Wema Bank
+      </p>
 
-        <label>
-          I am giving toward
+      <p>
+        <strong>Account Name:</strong> Canaan Worship Cenmter
+      </p>
 
-          <select name="purpose">
-            <option>Tithe</option>
-            <option>Offering</option>
-            <option>Building project</option>
-            <option>Missions and outreach</option>
-            <option>Welfare</option>
-          </select>
-        </label>
+      <p>
+        <strong>Account Number:</strong>
+        <span id="church-account-number">0122331985</span>
+      </p>
 
-        <fieldset>
+      <button
+        class="btn btn-gold"
+        type="button"
+        id="copy-account-number"
+      >
+        Copy Account Number
+      </button>
 
-          <legend>Amount (₦)</legend>
+      <p class="status" id="copy-account-status" role="status"></p>
 
-          <div class="amounts">
-            <button type="button" data-amount="5000">₦5,000</button>
-            <button type="button" data-amount="10000">₦10,000</button>
-            <button type="button" data-amount="50000">₦50,000</button>
-          </div>
-
-          <input
-            name="amount"
-            type="number"
-            min="100"
-            step="100"
-            inputmode="numeric"
-            placeholder="Other amount"
-            required
-          >
-
-        </fieldset>
-
-        <button class="btn btn-gold" type="submit">
-          Give now
-        </button>
-
-        <p class="status" role="status"></p>
-
-      </form>
+      <p class="muted">
+        Thank you for supporting the work of God through your giving.
+      </p>
 
     </div>
 
-  </section>
+  </div>
+
+</section>
 
 </main>
 
