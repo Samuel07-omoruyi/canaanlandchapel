@@ -23,7 +23,8 @@ let records = {
   announcements: [],
   sermons: [],
   departments: [],
-  applications: []
+  applications: [],
+   prayers: []
 };
 
 // ==========================================
@@ -139,18 +140,25 @@ async function verifyAdmin() {
 
 async function loadRecords() {
   try {
-    const [announcements, sermons, departments, applications] =
-  await Promise.all([
-    apiRequest("/announcements/admin/all"),
-    apiRequest("/sermons/admin/all"),
-    apiRequest("/departments/admin/all"),
-    apiRequest("/membership-applications/admin/all")
-  ]);
+    const [
+      announcements,
+      sermons,
+      departments,
+      applications,
+      prayers
+    ] = await Promise.all([
+      apiRequest("/announcements/admin/all"),
+      apiRequest("/sermons/admin/all"),
+      apiRequest("/departments/admin/all"),
+      apiRequest("/membership-applications/admin/all"),
+      apiRequest("/prayer-requests/admin/all")
+    ]);
 
     records.announcements = announcements.data || [];
     records.sermons = sermons.data || [];
     records.departments = departments.data || [];
     records.applications = applications.data || [];
+    records.prayers = prayers.data || [];
 
     document.getElementById("announcement-count").textContent =
       records.announcements.length;
@@ -165,6 +173,7 @@ async function loadRecords() {
     renderSermons();
     renderDepartments();
     renderApplications();
+    renderPrayerRequests();
 
   } catch (error) {
     showMessage(error.message, true);
@@ -361,6 +370,77 @@ function renderApplications() {
             `
             : ""
         }
+      </article>
+    `;
+  }).join("");
+}
+
+// ==========================================
+// PRAYER REQUESTS
+// ==========================================
+
+function renderPrayerRequests() {
+  const container = document.getElementById("prayers-content");
+
+  if (!container) return;
+
+  if (!records.prayers.length) {
+    container.innerHTML = "<p>No prayer requests yet.</p>";
+    return;
+  }
+
+  container.innerHTML = records.prayers.map(item => {
+    const submittedDate = item.createdAt
+      ? new Date(item.createdAt).toLocaleString("en-NG", {
+          dateStyle: "medium",
+          timeStyle: "short"
+        })
+      : "Date unavailable";
+
+    return `
+      <article class="record-item">
+        <div>
+          <h3>${escapeHTML(item.name || "Anonymous")}</h3>
+
+          ${
+            item.email
+              ? `<p>Email: ${escapeHTML(item.email)}</p>`
+              : ""
+          }
+
+          <p>${escapeHTML(item.request)}</p>
+          <p>Submitted: ${escapeHTML(submittedDate)}</p>
+
+          <strong>Status: ${escapeHTML(item.status)}</strong>
+        </div>
+
+        <div class="record-actions">
+          ${
+            item.status === "Pending"
+              ? `
+                <button class="btn btn-gold"
+                  data-action="prayer-status"
+                  data-status="Prayed"
+                  data-id="${escapeHTML(item.id)}">
+                  Mark as Prayed
+                </button>
+              `
+              : ""
+          }
+
+          ${
+            item.status !== "Archived"
+              ? `
+                <button class="btn btn-danger"
+                  data-action="prayer-status"
+                  data-status="Archived"
+                  data-id="${escapeHTML(item.id)}">
+                  Archive
+                </button>
+              `
+              : ""
+          }
+        </div>
       </article>
     `;
   }).join("");
@@ -747,6 +827,36 @@ async function handleRecordAction(button) {
 
   return;
 }
+
+  if (action === "prayer-status") {
+    const status = button.dataset.status;
+
+    if (!["Prayed", "Archived"].includes(status)) return;
+
+    const confirmed = confirm(
+      `Are you sure you want to mark this prayer request as ${status.toLowerCase()}?`
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+
+    try {
+      await apiRequest(`/prayer-requests/${id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status })
+      });
+
+      showMessage(`Prayer request marked as ${status.toLowerCase()}.`);
+      await loadRecords();
+
+    } catch (error) {
+      showMessage(error.message, true);
+      button.disabled = false;
+    }
+
+    return;
+  }
 
   if (
     action.startsWith("delete-") &&

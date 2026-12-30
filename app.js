@@ -578,17 +578,55 @@ handleForm(joinForm, {
   },
 });
 
-// ---------- Prayer & Suggestions ----------
+// ---------- Prayer Requests ----------
 const prayerForm = document.getElementById("prayer-form");
 
 if (prayerForm) {
-  prayerForm.addEventListener("submit", (e) => {
+  prayerForm.addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    setStatus(
-      prayerForm,
-      "Prayer request submissions are being connected. Please check back soon."
-    );
+    clearErrors(prayerForm);
+
+    const formData = new FormData(prayerForm);
+
+    const payload = {
+      name: formData.get("name")?.trim() || "",
+      email: formData.get("email")?.trim() || "",
+      request: formData.get("request")?.trim() || "",
+    };
+
+    if (!payload.request) {
+      setStatus(prayerForm, "Please enter your prayer request.", true);
+      return;
+    }
+
+    const submitButton = prayerForm.querySelector('button[type="submit"]');
+
+    if (submitButton) submitButton.disabled = true;
+
+    setStatus(prayerForm, "Sending your prayer request...");
+
+    try {
+      const result = await request("/prayer-requests", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+
+      setStatus(
+        prayerForm,
+        result.message || "Your prayer request has been received."
+      );
+
+      prayerForm.reset();
+    } catch (error) {
+      setStatus(
+        prayerForm,
+        error.message || "Unable to send your prayer request. Please try again.",
+        true
+      );
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+    }
   });
 }
 
