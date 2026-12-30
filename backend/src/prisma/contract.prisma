@@ -46,6 +46,23 @@ model ChurchMember {
 }
 
 // ==========================================
+// MEMBERSHIP APPLICATIONS
+// ==========================================
+
+model MembershipApplication {
+  id           Int      @id @default(autoincrement())
+  fullName     String
+  email        String
+  phone        String
+  departmentId Int
+  status       String   @default("Pending")
+  message      String?
+  reviewedAt   DateTime?
+
+  createdAt    DateTime @default(now()) @onCreate(now())
+}
+
+// ==========================================
 // DEPARTMENTS
 // ==========================================
 

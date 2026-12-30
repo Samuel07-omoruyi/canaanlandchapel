@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/admin-dashboard.css">
   <script src="/dashboard.js" defer></script>
+  <script src="/talk-sessions-dashboard.js" defer></script>
 </head>
 <body class="dashboard-page">
 
@@ -24,6 +25,7 @@
       <button class="nav-item" data-section="announcements">Announcements</button>
       <button class="nav-item" data-section="sermons">Sermons</button>
       <button class="nav-item" data-section="departments">Departments</button>
+      <button class="nav-item" data-section="talk-sessions">Talk Sessions</button>
       <button class="nav-item" data-section="applications">Membership Applications</button>
       <button class="nav-item" data-section="prayers">Prayer Requests</button>
       <button class="nav-item" data-section="suggestions">Suggestions</button>
@@ -54,13 +56,20 @@
           <span>Announcements</span>
           <strong id="announcement-count">—</strong>
         </article>
+
         <article class="dashboard-card">
           <span>Sermons</span>
           <strong id="sermon-count">—</strong>
         </article>
+
         <article class="dashboard-card">
           <span>Departments</span>
           <strong id="department-count">—</strong>
+        </article>
+
+        <article class="dashboard-card">
+          <span>Talk Sessions</span>
+          <strong id="talk-session-count">—</strong>
         </article>
       </div>
 
@@ -70,6 +79,7 @@
           <button class="btn btn-indigo" data-section="announcements">Manage announcements</button>
           <button class="btn btn-indigo" data-section="sermons">Manage sermons</button>
           <button class="btn btn-indigo" data-section="departments">Manage departments</button>
+          <button class="btn btn-indigo" data-section="talk-sessions">Manage talk sessions</button>
         </div>
       </div>
     </section>
@@ -107,13 +117,22 @@
       <div id="departments-content" class="dashboard-panel"></div>
     </section>
 
-    <section id="applications-section" class="dashboard-section" hidden>
-      <h2>Membership Applications</h2>
-      <div class="dashboard-panel">
-        <p class="muted">Membership application management will be connected next.</p>
+    <section id="talk-sessions-section" class="dashboard-section" hidden>
+      <div class="section-heading">
+        <div>
+          <h2>Talk Sessions & Discussions</h2>
+          <p class="muted">Create and manage church discussion sessions.</p>
+        </div>
+        <button class="btn btn-gold" id="add-talk-session">Add Talk Session</button>
       </div>
+      <div id="talk-sessions-content" class="dashboard-panel"></div>
     </section>
 
+    <section id="applications-section" class="dashboard-section" hidden>
+  <h2>Membership Applications</h2>
+
+  <div id="applications-content" class="dashboard-panel"></div>
+</section>
     <section id="prayers-section" class="dashboard-section" hidden>
       <h2>Prayer Requests</h2>
       <div class="dashboard-panel">

@@ -555,6 +555,28 @@ if (document.getElementById("join-cancel")) {
     .getElementById("join-cancel")
     .addEventListener("click", () => joinDialog?.close());
 }
+// ---------- Membership Applications ----------
+
+handleForm(joinForm, {
+  path: "/membership-applications",
+
+  build: (values) => ({
+    fullName: values.fullName,
+    email: values.email,
+    phone: values.phone,
+    departmentId: selectedDepartment?.id,
+  }),
+
+  onSuccess: (data, form) => {
+    setStatus(
+      form,
+      data.message || "Your application was submitted successfully."
+    );
+
+    form.reset();
+    selectedDepartment = null;
+  },
+});
 
 // ---------- Prayer & Suggestions ----------
 const prayerForm = document.getElementById("prayer-form");

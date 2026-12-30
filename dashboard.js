@@ -22,7 +22,8 @@ const dashboardMessage = document.getElementById("dashboard-message");
 let records = {
   announcements: [],
   sermons: [],
-  departments: []
+  departments: [],
+  applications: []
 };
 
 // ==========================================
@@ -138,16 +139,18 @@ async function verifyAdmin() {
 
 async function loadRecords() {
   try {
-    const [announcements, sermons, departments] =
-      await Promise.all([
-        apiRequest("/announcements/admin/all"),
-        apiRequest("/sermons/admin/all"),
-        apiRequest("/departments/admin/all")
-      ]);
+    const [announcements, sermons, departments, applications] =
+  await Promise.all([
+    apiRequest("/announcements/admin/all"),
+    apiRequest("/sermons/admin/all"),
+    apiRequest("/departments/admin/all"),
+    apiRequest("/membership-applications/admin/all")
+  ]);
 
     records.announcements = announcements.data || [];
     records.sermons = sermons.data || [];
     records.departments = departments.data || [];
+    records.applications = applications.data || [];
 
     document.getElementById("announcement-count").textContent =
       records.announcements.length;
@@ -161,6 +164,7 @@ async function loadRecords() {
     renderAnnouncements();
     renderSermons();
     renderDepartments();
+    renderApplications();
 
   } catch (error) {
     showMessage(error.message, true);
@@ -304,6 +308,62 @@ function renderDepartments() {
       </div>
     </article>
   `).join("");
+}
+
+// ==========================================
+// MEMBERSHIP APPLICATIONS
+// ==========================================
+
+function renderApplications() {
+  const container = document.getElementById("applications-content");
+
+  if (!container) return;
+
+  if (!records.applications.length) {
+    container.innerHTML = "<p>No membership applications yet.</p>";
+    return;
+  }
+
+  container.innerHTML = records.applications.map(item => {
+    const applicationDate = item.createdAt
+      ? new Date(item.createdAt).toLocaleDateString()
+      : "Date unavailable";
+
+    return `
+      <article class="record-item">
+        <div>
+          <h3>${escapeHTML(item.fullName)}</h3>
+
+          <p>Email: ${escapeHTML(item.email)}</p>
+          <p>Phone: ${escapeHTML(item.phone)}</p>
+          <p>Department: ${escapeHTML(item.departmentName || "Unknown")}</p>
+          <p>Applied: ${escapeHTML(applicationDate)}</p>
+
+          <strong>Status: ${escapeHTML(item.status)}</strong>
+        </div>
+
+        ${
+          item.status === "Pending"
+            ? `
+              <div class="record-actions">
+                <button class="btn btn-gold"
+                  data-action="approve-application"
+                  data-id="${escapeHTML(item.id)}">
+                  Approve
+                </button>
+
+                <button class="btn btn-danger"
+                  data-action="reject-application"
+                  data-id="${escapeHTML(item.id)}">
+                  Reject
+                </button>
+              </div>
+            `
+            : ""
+        }
+      </article>
+    `;
+  }).join("");
 }
 
 // ==========================================
@@ -655,6 +715,38 @@ async function handleRecordAction(button) {
   }
 
   if (!id) return;
+  if (
+  action === "approve-application" ||
+  action === "reject-application"
+) {
+  const status = action === "approve-application"
+    ? "Approved"
+    : "Rejected";
+
+  const confirmed = confirm(
+    `Are you sure you want to ${status.toLowerCase()} this application?`
+  );
+
+  if (!confirmed) return;
+
+  button.disabled = true;
+
+  try {
+    await apiRequest(`/membership-applications/${id}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ status })
+    });
+
+    showMessage(`Application ${status.toLowerCase()} successfully.`);
+    await loadRecords();
+
+  } catch (error) {
+    showMessage(error.message, true);
+    button.disabled = false;
+  }
+
+  return;
+}
 
   if (
     action.startsWith("delete-") &&

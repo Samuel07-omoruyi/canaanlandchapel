@@ -771,3 +771,101 @@ dialog::backdrop {
     animation: none !important;
   }
 }
+
+
+/* TALK SESSIONS & DISCUSSIONS */
+
+#talk-session-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.talk-session-card {
+  display: flex;
+  flex-direction: column;
+  gap: .85rem;
+  min-width: 0;
+  padding: 1.5rem;
+  background: #fff;
+  border: 1px solid #e0e5ed;
+  border-top: 4px solid var(--honey);
+  border-radius: 14px;
+  box-shadow: 0 5px 20px rgba(28, 37, 65, .06);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.talk-session-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(28, 37, 65, .11);
+}
+
+.talk-session-card h3 {
+  color: var(--indigo);
+  font-size: 1.4rem;
+  margin: 0;
+}
+
+.talk-session-card p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.talk-session-card .talk-session-topic {
+  color: var(--olive);
+  font-family: var(--head);
+  font-weight: 700;
+}
+
+.talk-session-card .meta {
+  padding-top: .65rem;
+  border-top: 1px solid var(--line);
+  font-size: .9rem;
+}
+
+.anonymous-question-form {
+  display: grid;
+  gap: .75rem;
+  margin-top: auto;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--line);
+}
+
+.anonymous-question-form h4 {
+  margin: 0;
+  color: var(--indigo);
+  font-family: var(--head);
+  font-size: 1.05rem;
+}
+
+.anonymous-question-form label {
+  color: var(--ink);
+  font-family: var(--head);
+  font-weight: 600;
+}
+
+.anonymous-question-form textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.anonymous-question-form .muted {
+  font-size: .85rem;
+}
+
+.anonymous-question-form button {
+  width: 100%;
+}
+
+@media (max-width: 520px) {
+  #talk-session-list {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .talk-session-card {
+    padding: 1.2rem;
+  }
+}
