@@ -1,27 +1,6 @@
 
-import nodemailer from "nodemailer";
-
-// ==========================================
-// GMAIL EMAIL SERVICE
-// ==========================================
-
-const emailUser = process.env.EMAIL_USER;
-const emailPassword = process.env.EMAIL_APP_PASSWORD;
-
-const transporter =
-  emailUser && emailPassword
-    ? nodemailer.createTransport({
-        service: "gmail",
-        auth: {
-          user: emailUser,
-          pass: emailPassword,
-        },
-      })
-    : null;
-
-// ==========================================
-// SEND EMAIL
-// ==========================================
+const brevoApiKey = process.env.BREVO_API_KEY;
+const emailUser = process.env.EMAIL_USER || "canaanlandchapel@gmail.com";
 
 interface EmailOptions {
   to: string;
@@ -36,24 +15,45 @@ export async function sendEmail({
   html,
   text,
 }: EmailOptions): Promise<boolean> {
-  if (!transporter || !emailUser) {
-    console.error("Email service is not configured.");
+  if (!brevoApiKey || !emailUser) {
+    console.error("Brevo email service is not configured.");
     return false;
   }
 
   try {
-    await transporter.sendMail({
-      from: `"Canaanland Chapel" <${emailUser}>`,
-      to,
-      subject,
-      html,
-      text,
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "accept": "application/json",
+        "api-key": brevoApiKey,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        sender: {
+          name: "Canaanland Chapel",
+          email: emailUser,
+        },
+        to: [{ email: to }],
+        subject,
+        htmlContent: html,
+        textContent: text,
+      }),
     });
 
-    console.log(`Email sent successfully to ${to}`);
+    const responseBody = await response.text();
+
+    if (!response.ok) {
+      console.error(
+        `Brevo email failed (${response.status}):`,
+        responseBody
+      );
+      return false;
+    }
+
+    console.log(`Email sent successfully to ${to}:`, responseBody);
     return true;
   } catch (error) {
-    console.error("Email sending failed:", error);
+    console.error("Brevo email sending failed:", error);
     return false;
   }
 }
@@ -77,21 +77,17 @@ export async function sendMembershipEmail({
   departmentName,
   type,
 }: MembershipEmailOptions): Promise<boolean> {
-  const safeName = fullName.replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;",
-  })[character] || character);
+  const escapeHtml = (value: string) =>
+    value.replace(/[&<>"']/g, (character) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;",
+    })[character] || character);
 
-  const safeDepartment = departmentName.replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;",
-  })[character] || character);
+  const safeName = escapeHtml(fullName);
+  const safeDepartment = escapeHtml(departmentName);
 
   const messages = {
     submitted: {
@@ -140,6 +136,14 @@ export async function sendMembershipEmail({
         </div>
       </div>
     `,
-    text: `Dear ${fullName},\n\n${content.heading}\n\n${type === "submitted" ? "Your application has been received and is awaiting review." : content.message.replace(/<[^>]*>/g, "")}\n\nDepartment: ${departmentName}\n\nCanaanland Chapel`,
+    text: `Dear ${fullName},
+
+${content.heading}
+
+${content.message}
+
+Department: ${departmentName}
+
+Canaanland Chapel`,
   });
 }
