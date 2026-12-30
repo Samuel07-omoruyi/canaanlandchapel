@@ -13,6 +13,7 @@ import departmentRoutes from "./src/departments/departmentRoutes.js";
 import talkSessionRoutes from "./src/talkSessions/talkSessionRoutes.js";
 import membershipApplicationRoutes from "./src/membershipApplications/membershipApplicationRoutes.js";
 import prayerRequestRoutes from "./src/prayerRequests/prayerRequestRoutes.js";
+import suggestionRoutes from "./src/suggestions/suggestionRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -30,7 +31,7 @@ app.use("/api/departments", departmentRoutes);
 app.use("/api/talk-sessions", talkSessionRoutes);
 app.use("/api/membership-applications", membershipApplicationRoutes);
 app.use("/api/prayer-requests", prayerRequestRoutes);
-
+app.use("/api/suggestions", suggestionRoutes);
 
 // Test route
 app.get("/", (req, res) => {

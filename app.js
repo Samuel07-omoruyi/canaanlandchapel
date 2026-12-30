@@ -630,18 +630,60 @@ if (prayerForm) {
   });
 }
 
+
+// ---------- Suggestions ----------
 const suggestionForm = document.getElementById("suggestion-form");
 
 if (suggestionForm) {
-  suggestionForm.addEventListener("submit", (e) => {
+  suggestionForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+    clearErrors(suggestionForm);
 
-    setStatus(
-      suggestionForm,
-      "Suggestion submissions are being connected. Please check back soon."
+    const formData = new FormData(suggestionForm);
+
+    const payload = {
+      name: formData.get("name")?.trim() || "",
+      category: formData.get("category") || "General",
+      message: formData.get("message")?.trim() || "",
+    };
+
+    if (!payload.message) {
+      setStatus(suggestionForm, "Please enter your suggestion.", true);
+      return;
+    }
+
+    const submitButton = suggestionForm.querySelector(
+      'button[type="submit"]'
     );
+
+    if (submitButton) submitButton.disabled = true;
+
+    setStatus(suggestionForm, "Sending your suggestion...");
+
+    try {
+      const result = await request("/suggestions", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+
+      setStatus(
+        suggestionForm,
+        result.message || "Thank you! Your suggestion has been received."
+      );
+
+      suggestionForm.reset();
+    } catch (error) {
+      setStatus(
+        suggestionForm,
+        error.message || "Unable to submit your suggestion. Please try again.",
+        true
+      );
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+    }
   });
 }
+
 
 // ---------- Giving ----------
 const giveForm = document.getElementById("give-form");

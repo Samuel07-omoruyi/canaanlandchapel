@@ -24,7 +24,8 @@ let records = {
   sermons: [],
   departments: [],
   applications: [],
-   prayers: []
+   prayers: [],
+   suggestions: []
 };
 
 // ==========================================
@@ -145,13 +146,15 @@ async function loadRecords() {
       sermons,
       departments,
       applications,
-      prayers
+      prayers,
+      suggestions
     ] = await Promise.all([
       apiRequest("/announcements/admin/all"),
       apiRequest("/sermons/admin/all"),
       apiRequest("/departments/admin/all"),
       apiRequest("/membership-applications/admin/all"),
-      apiRequest("/prayer-requests/admin/all")
+      apiRequest("/prayer-requests/admin/all"),
+      apiRequest("/suggestions/admin/all")
     ]);
 
     records.announcements = announcements.data || [];
@@ -159,6 +162,7 @@ async function loadRecords() {
     records.departments = departments.data || [];
     records.applications = applications.data || [];
     records.prayers = prayers.data || [];
+    records.suggestions = suggestions.data || [];
 
     document.getElementById("announcement-count").textContent =
       records.announcements.length;
@@ -174,6 +178,7 @@ async function loadRecords() {
     renderDepartments();
     renderApplications();
     renderPrayerRequests();
+    renderSuggestions();
 
   } catch (error) {
     showMessage(error.message, true);
@@ -433,6 +438,74 @@ function renderPrayerRequests() {
               ? `
                 <button class="btn btn-danger"
                   data-action="prayer-status"
+                  data-status="Archived"
+                  data-id="${escapeHTML(item.id)}">
+                  Archive
+                </button>
+              `
+              : ""
+          }
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+// ==========================================
+// SUGGESTIONS
+// ==========================================
+
+function renderSuggestions() {
+  const container = document.getElementById("suggestions-content");
+
+  if (!container) return;
+
+  if (!records.suggestions.length) {
+    container.innerHTML = "<p>No suggestions yet.</p>";
+    return;
+  }
+
+  container.innerHTML = records.suggestions.map(item => {
+    const submittedDate = item.createdAt
+      ? new Date(item.createdAt).toLocaleString("en-NG", {
+          dateStyle: "medium",
+          timeStyle: "short"
+        })
+      : "Date unavailable";
+
+    return `
+      <article class="record-item">
+        <div>
+          <h3>${escapeHTML(item.name || "Anonymous")}</h3>
+
+          <p>Topic: ${escapeHTML(item.category || "General")}</p>
+
+          <p>${escapeHTML(item.message)}</p>
+
+          <p>Submitted: ${escapeHTML(submittedDate)}</p>
+
+          <strong>Status: ${escapeHTML(item.status)}</strong>
+        </div>
+
+        <div class="record-actions">
+          ${
+            item.status === "Pending"
+              ? `
+                <button class="btn btn-gold"
+                  data-action="suggestion-status"
+                  data-status="Reviewed"
+                  data-id="${escapeHTML(item.id)}">
+                  Mark as Reviewed
+                </button>
+              `
+              : ""
+          }
+
+          ${
+            item.status !== "Archived"
+              ? `
+                <button class="btn btn-danger"
+                  data-action="suggestion-status"
                   data-status="Archived"
                   data-id="${escapeHTML(item.id)}">
                   Archive
@@ -818,6 +891,36 @@ async function handleRecordAction(button) {
     });
 
     showMessage(`Application ${status.toLowerCase()} successfully.`);
+    await loadRecords();
+
+  } catch (error) {
+    showMessage(error.message, true);
+    button.disabled = false;
+  }
+
+  return;
+}
+
+if (action === "suggestion-status") {
+  const status = button.dataset.status;
+
+  if (!["Reviewed", "Archived"].includes(status)) return;
+
+  const confirmed = confirm(
+    `Are you sure you want to mark this suggestion as ${status.toLowerCase()}?`
+  );
+
+  if (!confirmed) return;
+
+  button.disabled = true;
+
+  try {
+    await apiRequest(`/suggestions/${id}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ status })
+    });
+
+    showMessage(`Suggestion marked as ${status.toLowerCase()}.`);
     await loadRecords();
 
   } catch (error) {
