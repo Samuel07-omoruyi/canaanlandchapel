@@ -333,3 +333,62 @@
     flex-direction: column;
   }
 }
+
+/* ==========================================
+   ACCOUNT SETTINGS: PASSWORD FORM
+========================================== */
+
+#change-password-form {
+  display: grid;
+  gap: 1rem;
+  max-width: 520px;
+  margin-top: 1.5rem;
+}
+
+#change-password-form label {
+  display: grid;
+  gap: .4rem;
+  font-weight: 600;
+  font-size: .9rem;
+}
+
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.password-input-wrapper input {
+  width: 100%;
+  padding: .85rem 4.5rem .85rem .85rem;
+  border: 1px solid #d9deea;
+  border-radius: 6px;
+  background: white;
+  color: var(--indigo);
+  font: inherit;
+}
+
+.password-input-wrapper input:focus {
+  outline: 2px solid var(--honey);
+  border-color: var(--honey);
+}
+
+.password-toggle {
+  position: absolute;
+  right: 10px;
+  border: none;
+  background: transparent;
+  color: var(--indigo);
+  font-weight: 700;
+  cursor: pointer;
+  padding: .4rem;
+}
+
+.password-toggle:hover {
+  color: var(--honey-dark);
+}
+
+#change-password-status {
+  overflow-wrap: anywhere;
+}

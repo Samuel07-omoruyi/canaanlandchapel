@@ -4,7 +4,8 @@ const API = "https://canaanlandchapelsite-hkpo.onrender.com/api";
 const loginForm = document.getElementById("admin-login-form");
 const loginStatus = document.getElementById("login-status");
 
-loginForm.addEventListener("submit", async (event) => {
+if (loginForm && loginStatus) {
+  loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const button = loginForm.querySelector('button[type="submit"]');
@@ -48,4 +49,32 @@ loginForm.addEventListener("submit", async (event) => {
     button.disabled = false;
     button.textContent = "Sign in to dashboard";
   }
+
 });
+}
+
+// ==========================================
+// SHOW / HIDE ADMIN PASSWORD
+// ==========================================
+
+const adminPassword = document.getElementById("admin-password");
+const toggleAdminPassword = document.getElementById("toggle-admin-password");
+
+if (adminPassword && toggleAdminPassword) {
+  toggleAdminPassword.addEventListener("click", () => {
+    const isHidden = adminPassword.type === "password";
+
+    adminPassword.type = isHidden ? "text" : "password";
+    toggleAdminPassword.textContent = isHidden ? "Hide" : "Show";
+
+    toggleAdminPassword.setAttribute(
+      "aria-label",
+      isHidden ? "Hide password" : "Show password"
+    );
+
+    toggleAdminPassword.setAttribute(
+      "aria-pressed",
+      String(isHidden)
+    );
+  });
+}

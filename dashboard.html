@@ -29,6 +29,7 @@
       <button class="nav-item" data-section="applications">Membership Applications</button>
       <button class="nav-item" data-section="prayers">Prayer Requests</button>
       <button class="nav-item" data-section="suggestions">Suggestions</button>
+      <button class="nav-item" data-section="account">Account Settings</button>
     </nav>
 
     <button id="logout-button" class="logout-button">Sign out</button>
@@ -142,6 +143,90 @@
   <h2>Suggestions</h2>
   <div id="suggestions-content" class="dashboard-panel"></div>
    </section>
+   <section id="account-section" class="dashboard-section" hidden>
+  <div class="section-heading">
+    <div>
+      <h2>Account Settings</h2>
+      <p class="muted">Update your administrator password securely.</p>
+    </div>
+  </div>
+
+  <div class="dashboard-panel">
+    <h3>Change Password</h3>
+
+    <form id="change-password-form" class="form">
+      <label>
+        Current password
+        <div class="password-input-wrapper">
+          <input
+            type="password"
+            id="current-password"
+            name="currentPassword"
+            autocomplete="current-password"
+            required
+            placeholder="Enter your current password">
+
+          <button
+            class="password-toggle"
+            type="button"
+            data-toggle-password="current-password">
+            Show
+          </button>
+        </div>
+      </label>
+
+      <label>
+        New password
+        <div class="password-input-wrapper">
+          <input
+            type="password"
+            id="change-new-password"
+            name="newPassword"
+            autocomplete="new-password"
+            minlength="8"
+            maxlength="128"
+            required
+            placeholder="Enter your new password">
+
+          <button
+            class="password-toggle"
+            type="button"
+            data-toggle-password="change-new-password">
+            Show
+          </button>
+        </div>
+      </label>
+
+      <label>
+        Confirm new password
+        <div class="password-input-wrapper">
+          <input
+            type="password"
+            id="change-confirm-password"
+            name="confirmPassword"
+            autocomplete="new-password"
+            minlength="8"
+            maxlength="128"
+            required
+            placeholder="Confirm your new password">
+
+          <button
+            class="password-toggle"
+            type="button"
+            data-toggle-password="change-confirm-password">
+            Show
+          </button>
+        </div>
+      </label>
+
+      <button class="btn btn-gold" type="submit">
+        Update Password
+      </button>
+
+      <p id="change-password-status" class="status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
   </main>
 
 </body>

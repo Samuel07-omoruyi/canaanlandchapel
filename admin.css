@@ -71,3 +71,57 @@
 #login-status {
   margin-top: .5rem;
 }
+/* ==========================================
+   PASSWORD INPUT AND VISIBILITY TOGGLE
+========================================== */
+
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.password-input-wrapper input {
+  width: 100%;
+  padding-right: 4.5rem;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  border: none;
+  background: transparent;
+  color: var(--indigo);
+  font-weight: 700;
+  font-size: .85rem;
+  cursor: pointer;
+  padding: .4rem;
+}
+
+.password-toggle:hover {
+  color: var(--honey-dark);
+}
+
+/* ==========================================
+   FORGOT PASSWORD LINK
+========================================== */
+
+.forgot-password-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -.5rem;
+  margin-bottom: .8rem;
+}
+
+.forgot-password-row a {
+  color: var(--indigo);
+  font-size: .9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.forgot-password-row a:hover {
+  color: var(--honey-dark);
+  text-decoration: underline;
+}

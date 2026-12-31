@@ -13,7 +13,8 @@ const sectionNames = [
   "departments",
   "applications",
   "prayers",
-  "suggestions"
+  "suggestions",
+   "account"
 ];
 
 const sectionTitle = document.getElementById("section-title");
@@ -25,7 +26,8 @@ let records = {
   departments: [],
   applications: [],
    prayers: [],
-   suggestions: []
+   suggestions: [],
+
 };
 
 // ==========================================
@@ -1075,6 +1077,91 @@ async function startDashboard() {
   showSection("overview");
 
   await loadRecords();
+}
+// ==========================================
+// ACCOUNT SETTINGS: CHANGE PASSWORD
+// ==========================================
+
+const changePasswordForm = document.getElementById("change-password-form");
+const changePasswordStatus = document.getElementById("change-password-status");
+
+if (changePasswordForm && changePasswordStatus) {
+  // Show / hide password fields.
+  document.querySelectorAll("[data-toggle-password]").forEach(button => {
+    button.addEventListener("click", () => {
+      const input = document.getElementById(button.dataset.togglePassword);
+
+      if (!input) return;
+
+      const isHidden = input.type === "password";
+
+      input.type = isHidden ? "text" : "password";
+      button.textContent = isHidden ? "Hide" : "Show";
+      button.setAttribute(
+        "aria-label",
+        isHidden ? "Hide password" : "Show password"
+      );
+      button.setAttribute("aria-pressed", String(isHidden));
+    });
+  });
+
+  changePasswordForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const currentPassword =
+      document.getElementById("current-password").value;
+
+    const newPassword =
+      document.getElementById("change-new-password").value;
+
+    const confirmPassword =
+      document.getElementById("change-confirm-password").value;
+
+    const button = changePasswordForm.querySelector('button[type="submit"]');
+
+    changePasswordStatus.textContent = "";
+    changePasswordStatus.classList.remove("error");
+
+    if (newPassword.length < 8 || newPassword.length > 128) {
+      changePasswordStatus.textContent =
+        "Your new password must be between 8 and 128 characters.";
+      changePasswordStatus.classList.add("error");
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      changePasswordStatus.textContent =
+        "Your new passwords do not match.";
+      changePasswordStatus.classList.add("error");
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Updating...";
+
+    try {
+      const result = await apiRequest("/auth/change-password", {
+        method: "POST",
+        body: JSON.stringify({
+          currentPassword,
+          newPassword
+        })
+      });
+
+      changePasswordStatus.textContent =
+        result.message || "Your password has been changed successfully.";
+
+      changePasswordForm.reset();
+
+    } catch (error) {
+      changePasswordStatus.textContent = error.message;
+      changePasswordStatus.classList.add("error");
+
+    } finally {
+      button.disabled = false;
+      button.textContent = "Update Password";
+    }
+  });
 }
 
 startDashboard();
